@@ -1,0 +1,20 @@
+import {resolve} from 'node:path';
+import {copyFileSync} from 'node:fs';
+import {read,write,inside,fileHash,run,ffmpeg,probe} from './core.mjs';
+import {archiveRender} from './archive-render.mjs';
+import {exportFiles,publishExport} from './export-files.mjs';
+const root=resolve(process.argv[2]||'');
+const p=x=>inside(root,x),previous=read(p('production/reports/last-render.json'));
+const timeline=read(p('production/timeline.json')),mix=read(p('production/mix.json'));
+if(previous.preview||previous.scene)throw Error('Eine vollständige Ausgangsfassung ist erforderlich.');
+if(previous.timelineHash!==fileHash(p('production/timeline.json'))||mix.timelineHash!==previous.timelineHash)throw Error('Timeline geändert: regulären Render verwenden.');
+if(fileHash(p(previous.path))!==previous.sha256||fileHash(p('public/assets/mix.wav'))!==mix.sha256)throw Error('Dateiprüfsumme stimmt nicht überein.');
+const original=probe(p(previous.path)),video=original.streams.find(s=>s.codec_type==='video');
+if(video.width!==timeline.width||video.height!==timeline.height||Math.abs(Number(original.format.duration)-timeline.duration)>.15)throw Error('Ausgangsvideo passt nicht zur Timeline.');
+const {name,output,staged}=exportFiles(root);
+run(ffmpeg(),['-y','-i',p(previous.path),'-i',p('public/assets/mix.wav'),'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','192k','-t',String(timeline.duration),'-movflags','+faststart',staged]);
+publishExport(staged,output,timeline);
+write(p('production/reports/last-render.json'),{path:'out/'+name,preview:false,scene:null,timelineHash:previous.timelineHash,sha256:fileHash(output),reusedVideo:previous.path,musicGainDb:mix.musicGainDb});
+archiveRender(root,output,{timeline,assets:read(p('production/assets.json'))});
+console.log('Neue Fassung mit unverändertem Videostream: '+output);
+

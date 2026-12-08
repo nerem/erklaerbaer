@@ -1,0 +1,70 @@
+# Abhängigkeiten, lokale Caches und Build-Ergebnisse
+node_modules/
+.cache/
+.remotion/
+/build/
+/dist/
+*.tsbuildinfo
+coverage/
+*.log
+
+# Python / uv: Umgebungen und Caches, keine Lockfiles
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Zugangsdaten; dokumentierte Beispielkonfiguration behalten
+.env
+.env.*
+!.env.example
+
+# Erzeugte Videoausgaben und reproduzierbare Arbeitskopien
+# Originalmedien, Filmcode, Brief, Quellen, Assetmanifest und QA bleiben sichtbar.
+/videos/*/out/
+/videos/*/production/previews/
+/videos/*/production/work/
+/videos/*/production/reports/frames/
+/videos/*/production/render-source/
+/videos/*/production/renders/
+
+# Windows und macOS
+Thumbs.db
+Thumbs.db:encryptable
+Desktop.ini
+desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+._*
+.Spotlight-V100/
+.Trashes/
+
+# VS Code: gemeinsame Projekteinstellungen dürfen ins Repository
+**/.vscode/*
+!**/.vscode/settings.json
+!**/.vscode/tasks.json
+!**/.vscode/launch.json
+!**/.vscode/extensions.json
+!**/.vscode/*.code-snippets
+*.code-workspace
+.history/
+
+# IntelliJ / JetBrains: lokale Projektzustände ausblenden,
+# gemeinsame Code-Stile, Inspektionen und Scopes erlauben
+**/.idea/*
+!**/.idea/codeStyles/
+!**/.idea/inspectionProfiles/
+!**/.idea/scopes/
+!**/.idea/vcs.xml
+!**/.idea/encodings.xml
+*.iml
+*.iws
+
+# Temporäre Editor-Dateien
+*~
+*.swp
+*.swo
