@@ -6,7 +6,7 @@ Beispiel für einen neuen Auftrag mit Stilreferenzbild:
 
 > Erstelle ein 75-sekündiges Video zum Wasserkreislauf für Klasse 6. Orientiere die Gestaltung am angehängten Referenzbild. Deutsche Sprecherstimme, dezente Musik, optionale Untertitel. API-Budget maximal 2 Euro.
 
-Dein Video-Agent für illustrierte Lernvideos. Öffne diesen Projektordner in Codex und beschreibe das nächste Video auf Deutsch. Die `AGENTS.md` lädt den aktiven Skill unter `skills/educational-video/`. Jede Produktion bekommt einen eigenen Ordner unter `videos/`; Originale und wiederverwendbare Assets bleiben erhalten; korrigierte Exporte ersetzen die bisherige Ausgabe.
+Dein Video-Agent für illustrierte Lernvideos. Öffne diesen Projektordner in Codex und beschreibe das nächste Video auf Deutsch. Die `AGENTS.md` verweist auf den aktiven Skill unter `.agents/skills/educational-video/`. Jede Produktion bekommt einen eigenen Ordner unter `videos/`; Originale und wiederverwendbare Assets bleiben erhalten; korrigierte Exporte ersetzen die bisherige Ausgabe.
 
 Beispiel: „Erstelle ein 75-sekündiges Video zur Photosynthese für die 7. Klasse, auf Deutsch, im Stil Scientific Editorial, mit natürlicher Sprecherstimme, dezenter Musik, Untertiteln und Quellen.“
 

@@ -1,4 +1,4 @@
-import {validate} from '../skills/educational-video/scripts/check-timeline.mjs';
+import {validate} from '../.agents/skills/educational-video/scripts/check-timeline.mjs';
 
 // Every synthesized segment is one authored caption. No estimated word timings.
 export function resolveTimeline(plan,clips) {

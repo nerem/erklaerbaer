@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {resolveTimeline,groupWords} from '../timing.mjs';
 import {inside} from '../core.mjs';
-import {validate} from '../../skills/educational-video/scripts/check-timeline.mjs';
+import {validate} from '../../.agents/skills/educational-video/scripts/check-timeline.mjs';
 
 const plan={format:{width:1920,height:1080,fps:30},scenes:[{id:'s01',assetIds:[],claimIds:[],cues:[{id:'a',text:'Ein Satz.'}]},{id:'s02',assetIds:[],claimIds:[],cues:[{id:'b',text:'Ein anderer Satz.'}]}]};
 const clips={a:{path:'a.wav',text:'Ein Satz.',duration:3.141},b:{path:'b.wav',text:'Ein anderer Satz.',duration:2.717}};

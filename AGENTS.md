@@ -1,6 +1,6 @@
 # erklärbär
 
-Dieses Projekt ist **erklärbär**, der persönliche Agent zur Produktion illustrierter Lernvideos. Lies zu Beginn jeder Sitzung `skills/educational-video/SKILL.md` und bei Bedarf dessen Referenzen. Diese Fassung ist maßgeblich; `.agents/skills/educational-video` enthält eine synchronisierte Kopie zur automatischen Skill-Erkennung. Antworte und dokumentiere auf Deutsch, sofern nicht anders beauftragt.
+Dieses Projekt ist **erklärbär**, der persönliche Agent zur Produktion illustrierter Lernvideos. Lies zu Beginn jeder Sitzung `.agents/skills/educational-video/SKILL.md` und bei Bedarf dessen Referenzen. Dies ist die maßgebliche Fassung und zugleich der Ort für die automatische Skill-Erkennung. Antworte und dokumentiere auf Deutsch, sofern nicht anders beauftragt.
 
 - Jedes Video erhält `videos/<slug>/` mit `production/`, `public/assets/`, `audio/` und `out/`. Originale und Zwischenprodukte erhalten; Szenen-IDs für gezielte Revisionen stabil halten.
 - Gemeinsame Remotion-Komponenten liegen in `renderer/`, ausführbare Werkzeuge in `tools/`. Einen guten Agentenablauf pflegen, keine unnötige Plattform entwickeln.

@@ -11,7 +11,7 @@ Dabei haben drei Ebenen unterschiedliche Aufgaben:
 | Ebene | Aufgabe | Ort |
 |---|---|---|
 | Agent | Auftrag verstehen, recherchieren, didaktisch und gestalterisch entscheiden, Werkzeuge ausführen, Ergebnisse beurteilen | aktuelle Codex-Sitzung |
-| Skill und Projektanweisungen | wiederverwendbares Vorgehen, Qualitätsregeln, Dateiverträge und Konventionen | `AGENTS.md`, `skills/educational-video/` |
+| Skill und Projektanweisungen | wiederverwendbares Vorgehen, Qualitätsregeln, Dateiverträge und Konventionen | `AGENTS.md`, `.agents/skills/educational-video/` |
 | Technische Werkzeuge | Sprachdienste aufrufen, Dateien messen, Zeiten berechnen, mischen, rendern und prüfen | `tools/`, Remotion, FFmpeg |
 
 Der Skill ist also eine Arbeitsanleitung mit Hilfsmitteln, kein separat laufendes Modell. Die CLI erzeugt aus einem Thema allein noch kein Drehbuch; diese Arbeit übernimmt Codex.
@@ -117,8 +117,7 @@ Die installierten Versionen stehen in `package.json` und `package-lock.json`; ak
 ```text
 erklärbär/
 ├── AGENTS.md                     Projektregeln für neue Sitzungen
-├── skills/educational-video/     Maßgebliche Skill-Fassung
-├── .agents/skills/               Skill-Kopie zur Erkennung + Remotion Skills
+├── .agents/skills/               Educational-Video- und Remotion-Skills
 ├── tools/                       Ausführbare Produktionswerkzeuge
 ├── renderer/                    Wiederverwendbare Vorlagen / Beispielbausteine
 ├── package.json / package-lock.json
@@ -147,7 +146,7 @@ erklärbär/
 
 Der Agent erstellt die Produktionsunterlagen; es gibt dafür keinen separaten Projektassistenten mit eigener Oberfläche. Das Ausgabeformat bestimmt `brief.json` mit `exportName`. Die SRT hat denselben Basisnamen wie das MP4, damit geeignete Player sie neben dem Film erkennen können; alternativ lässt sie sich bei einem Videoportal als Untertitelspur hochladen.
 
-`skills/educational-video/` ist die maßgebliche Fassung. Die Kopie unter `.agents/skills/educational-video/` muss bei Änderungen synchron gehalten werden; es gibt dafür aktuell keinen automatischen Hintergrunddienst.
+`.agents/skills/educational-video/` ist die einzige Skill-Fassung und dient zugleich der automatischen Erkennung. Die Produktionswerkzeuge verwenden ihre Skripte direkt.
 
 ## 5. Tonkorrekturen und gezielte Revisionen
 
@@ -223,9 +222,9 @@ Manim ist eine mögliche Erweiterung für mathematische Animationen, bislang wed
 
 Vollständiges Abhören, subjektive Natürlichkeit, historische Plausibilität und gestalterische Qualität können nicht allein durch erfolgreiche Tests bestätigt werden. Der jeweilige Prüfstand steht in `production/reports/qa.md`.
 
-Provider ändern ihre APIs und Modelle. Der Status des aktuellen OpenAI-Sprachmodells und die bereits dokumentierte nötige Migration stehen in [references/providers.md](skills/educational-video/references/providers.md). Dortige Hinweise vor späteren Produktionen prüfen; ein neuer Modellname allein macht einen alten Adapter nicht kompatibel.
+Provider ändern ihre APIs und Modelle. Der Status des aktuellen OpenAI-Sprachmodells und die bereits dokumentierte nötige Migration stehen in [references/providers.md](.agents/skills/educational-video/references/providers.md). Dortige Hinweise vor späteren Produktionen prüfen; ein neuer Modellname allein macht einen alten Adapter nicht kompatibel.
 
-Weitere Einstiegspunkte: [README.md](README.md) für Benutzung und Befehle, [AGENTS.md](AGENTS.md) für Projektregeln und [SKILL.md](skills/educational-video/SKILL.md) für das vollständige Arbeitsverfahren.
+Weitere Einstiegspunkte: [README.md](README.md) für Benutzung und Befehle, [AGENTS.md](AGENTS.md) für Projektregeln und [SKILL.md](.agents/skills/educational-video/SKILL.md) für das vollständige Arbeitsverfahren.
 
 ## Ergänzung: Quellen und Lizenzen außerhalb des Videos
 

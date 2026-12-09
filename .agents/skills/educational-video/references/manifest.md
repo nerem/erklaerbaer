@@ -27,8 +27,8 @@ Zusätzliche Felder für Renderer und Belege sind zulässig. Ein gemessener Synt
 `assets.json` ist ein Array mit `id`, `path`, `kind`, `origin`, `sourceUrl`, `creator`, `license`, `licenseUrl`, `prompt`, `provider`, `model`, `sha256`, `rightsStatus`, `visualReviewed` nach Bedarf. `rightsStatus`: `verified`, `user-provided`, `pending`. Externe ungeklärte Medien nicht final rendern. Generierte Medien erhalten Providerbedingungen statt erfundener CC-Lizenzen. Pfade relativ zur Produktion; Renderdateien unter `public/`. Musik braucht `selected=true`, geklärte Kompositions- und Aufnahmerechte sowie Herkunft.
 
 ```powershell
-node skills/educational-video/scripts/check-timeline.mjs videos/NAME/production/timeline.json
-node skills/educational-video/scripts/captions.mjs videos/NAME/production/timeline.json videos/NAME/out/video.srt
+node .agents/skills/educational-video/scripts/check-timeline.mjs videos/NAME/production/timeline.json
+node .agents/skills/educational-video/scripts/captions.mjs videos/NAME/production/timeline.json videos/NAME/out/video.srt
 ```
 
 Diese Werkzeuge prüfen Struktur, keine Sachrichtigkeit, Medienintegrität oder Rechte. `--allow-fixture` ausschließlich für Tests verwenden.

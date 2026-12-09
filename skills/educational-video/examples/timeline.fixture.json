@@ -1,8 +1,0 @@
-{
-  "version": 1, "fps": 30, "width": 1920, "height": 1080, "duration": 10,
-  "voiceMode": "tts", "timingStatus": "fixture",
-  "scenes": [{"id":"s01","start":0,"end":5,"kind":"illustrated","assetIds":[],"claimIds":[]},{"id":"s02","start":5,"end":10,"kind":"diagram","assetIds":[],"claimIds":[]}],
-  "voiceClips": [{"path":"test-only.wav","start":0.5,"end":9.5,"sourceStart":0,"sourceEnd":9}],
-  "captions": [{"start":0.5,"end":3,"text":"Synthetischer Test."},{"start":5,"end":8.5,"text":"Keine echte Aufnahme."}],
-  "music": null
-}

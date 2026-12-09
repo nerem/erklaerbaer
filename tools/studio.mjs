@@ -4,7 +4,7 @@ import {pathToFileURL} from 'node:url';
 import {read,write,hash,fileHash,inside,run,ffmpeg,ffprobe,probe,duration,cached} from './core.mjs';
 import {speechSettings,speak,align,transcribe} from './providers.mjs';
 import {resolveTimeline,groupWords} from './timing.mjs';
-import {validate} from '../skills/educational-video/scripts/check-timeline.mjs';
+import {validate} from '../.agents/skills/educational-video/scripts/check-timeline.mjs';
 import {archiveRender} from './archive-render.mjs';
 import {exportFiles,publishExport} from './export-files.mjs';
 import {renderEntry} from './render-entry.mjs';
@@ -81,7 +81,7 @@ function prepare(){
   for(const clip of Object.values(index))if(!existsSync(p(clip.path))||fileHash(p(clip.path))!==clip.sha256)throw Error('Audiodatei fehlt oder wurde verändert: '+clip.path);
   write(p('production/timeline.json'),t);
   write(p('production/render-props.json'),{timeline:t,assets:read(p('production/assets.json'))});
-  run(process.execPath,['skills/educational-video/scripts/captions.mjs',p('production/timeline.json'),exportFiles(root).output.replace(/\.mp4$/,'.srt')]);
+  run(process.execPath,['.agents/skills/educational-video/scripts/captions.mjs',p('production/timeline.json'),exportFiles(root).output.replace(/\.mp4$/,'.srt')]);
   console.log(`Timeline auf gemessene ${t.duration.toFixed(2)} Sekunden aufgelöst.`);
 }
 function mix(){
@@ -200,7 +200,7 @@ function recordingTimeline(){
   const t={version:1,...b.format,duration:previousEnd,voiceMode:'recording',timingStatus:'verified',scenes,voiceClips:[{path:r.path,start:0,end:r.duration,sourceStart:0,sourceEnd:r.duration}],captions:groupWords(words),music:null};
   const errors=validate(t);if(errors.length)throw Error(errors.join('\n'));
   write(p('production/timeline.json'),t);write(p('production/recording.json'),{...r,reviewed:true});
-  run(process.execPath,['skills/educational-video/scripts/captions.mjs',p('production/timeline.json'),exportFiles(root).output.replace(/\.mp4$/,'.srt')]);
+  run(process.execPath,['.agents/skills/educational-video/scripts/captions.mjs',p('production/timeline.json'),exportFiles(root).output.replace(/\.mp4$/,'.srt')]);
 }
 function qa(){
   const r=read(p('production/reports/last-render.json')),file=p(r.path),media=probe(file),t=timeline();

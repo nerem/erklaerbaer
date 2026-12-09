@@ -1,9 +1,18 @@
-# Verification (2026-12-08)
+# Tatsächlicher Teststand – 8. Dezember 2026
 
-Ran locally using Node.js 22.16.0:
-- structural validator accepts the synthetic fixture only with `--allow-fixture`;
-- SRT utility writes two correctly formatted synthetic cues;
-- validator rejects fixture by default;
-- six negative checks (overlap, gap, source offset/duration mismatch, caption outside narration, caption beyond timeline, duplicate scene ID) passed.
+- PASS: zwölf Node-Tests für Audiogrenzen, Bildraster, Cacheveraltung, fehlende/doppelte Segmente, Untertitel, Pfadbegrenzung und Abspann.
+- PASS: TypeScript-Kompilierungsprüfung des Remotion-Projekts.
+- PASS: offizieller Skill-Creator-Validator, über uv mit PyYAML ausgeführt.
+- PASS: drei tatsächlich generierte und gesichtete Gouache-Illustrationen mit Prompts und SHA-256.
+- PASS: OpenAI-TTS mit 15 Segmenten, unveränderte Originale und decodierte PCM-Dateien; tatsächliche Dauern, Timeline und SRT.
+- PASS: unabhängige OpenAI-Transkription der gesamten Sprecheraufnahme, Textvergleich und dokumentierte Prüfung der Schreibvarianten.
+- PASS: konkrete CC-BY-4.0-Musikaufnahme, tatsächliche FFmpeg-Mischung mit Ducking und Zweipass-Normalisierung.
+- PASS: Remotion-Vorschau und vollständiges 1920×1080/30-FPS-H.264/AAC-MP4, technische Prüfung der decodierten Ausgabe.
+- PASS: alle Szenenprüfbilder und Exportübersicht gesichtet, keine schwarzen Intervalle festgestellt.
+- PASS: Windows-Starter übernimmt Benutzer-Umgebungsvariablen ohne Schlüsselwerte auszugeben; renderbezogener Quellstand archiviert.
 
-Not tested: external API calls, TTS, transcription/alignment, music retrieval, image generation, actual Remotion project creation/installation/render, video playback, provider credentials, Windows/macOS execution and discovery in individual coding-agent clients. FFmpeg was available but no media was produced. The utilities do not certify factual correctness, license rights or media sync. No actual video or audio is included.
+Nicht verifiziert: ElevenLabs, Piper, Verarbeitung fremder Aufnahmen und deren Forced Alignment; vollständige menschliche Hörprüfung und lückenlose Sichtung aller Frames. Verfügbarkeit eines Adapters bedeutet keine erfolgreiche Live-Prüfung aller Provider.
+
+Erste Produktion und Messbelege: videos/franzoesische-revolution/production/reports/qa.md. Historische Blockaden und spätere erfolgreiche Einrichtung nicht vermischen: die Medienproduktion ist inzwischen tatsächlich erfolgt.
+
+Ergänzung: 14 Node-Tests bestanden, einschließlich stabiler sprechender Exportnamen und getrennter Vorschau-/Szenenpfade. Wiederholte Tonrevision hat denselben aktuellen MP4-Pfad erfolgreich ersetzt. Offizieller Skillvalidator bestanden. Alte redundante Ausgaben existieren bis zur manuellen Bereinigung, da deren automatisches Löschen durch die Befehlsprüfung blockiert wurde.

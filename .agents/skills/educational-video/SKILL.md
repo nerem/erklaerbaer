@@ -40,9 +40,15 @@ Lies `references/providers.md` und `references/audio.md`. Aufnahmen unverändert
 
 ## Animation, Mischung und Export
 
+Bildregie als verbindliche Voreinstellung: durchgehend anschauliche, abwechslungsreiche Bildfolgen und inhaltlich erklärende Animationen planen. Lange unveränderte Einstellungen vermeiden: längere Sprachabschnitte in mehrere zum Inhalt passende Einstellungen aufteilen und durch neue Motive, Perspektiven, Details, schrittweise aufgebaute Diagramme oder nachvollziehbare Bewegungen weiterentwickeln. Bildwechsel und Bewegung an Sprecherinhalt und Verständnis koppeln; ein langsamer Zoom oder wechselnde Überschriften allein ersetzen keine abwechslungsreiche Bildregie. Ausnahmen nur, wenn der Inhalt bewusst längere Ruhe oder eine genaue Betrachtung braucht. Im Storyboard Bildwechsel und Animationen festhalten und die fertige Folge auf längere ereignislose Strecken prüfen.
+
+Illustrierte Szenen bewusst mit eigenständigen, inhaltlich erklärenden Animationen abwechseln, etwa animierten Diagrammen, Zeitstrahlen oder schematischen Abläufen. Solche Visualisierungen dürfen bei Bedarf eine eigene bildfüllende Szene erhalten; sie müssen nicht stets als kleine Einblendung über einem Bild stehen. Verhältnis, Maßstab und Beschriftungen fachlich korrekt beziehungsweise als Modell oder schematisch kenntlich machen.
+
 Lies `references/rendering.md`. Animation aus `useCurrentFrame` und tatsächlicher Bildrate ableiten; keine CSS-Zeitgeber oder ungesetzten Zufallswerte. Bewegungen erklären Inhalte. Flache Bilder erlauben kleine Kamerafahrten; echte Parallaxe benötigt getrennte Ebenen. Komplexe Mathematik optional mit Manim in einem uv-Projekt.
 
 `mix` setzt Stimme zusammen, duckt ausdrücklich ausgewählte lizenzgeprüfte Musik und normalisiert in zwei Durchgängen. Ohne geklärte Rechte Musik auslassen und die Abweichung berichten. `render --preview` ersetzt die aktuelle Vorschau; `render` ersetzt den aktuellen finalen Export nach erfolgreicher Prüfung. Nur die vorgemischte Audiospur einmal einbinden.
+
+Vorschauen sind temporäre Prüfmittel, keine Pflichtarchive. Eine geeignete Vorschau oder repräsentative gerenderte Ausschnitte zur Prüfung verwenden; nach erfolgreich geprüftem finalem Export entbehrliche Vorschauen löschen. Bei Fehlschlag für die Fortsetzung nötige Dateien erhalten.
 
 `qa` prüft Mediendaten und speichert Messungen. Lies `references/quality.md`: tatsächliche Bilder, Übergänge, Aussprache, Untertitel und Mischung kontrollieren. Maschinenprüfungen ersetzen kein Abhören. Fehler beheben, ungeprüfte Punkte ausweisen.
 
