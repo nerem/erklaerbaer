@@ -2,11 +2,13 @@
 name: educational-video
 description: Erstellt und überarbeitet illustrierte, vertonte Erklärvideos für Schulfächer. Nutzt Recherche, didaktische Konzeption, KI-Illustrationen, Sprecherstimmen oder vorhandene Aufnahmen, Remotion-Animationen, lizenzierte Musik, Untertitel und MP4-Export. Für neue Lernvideos und gezielte Szenenrevisionen im Projekt erklärbär.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 # Educational Video – Werkzeug für erklärbär
 
 Erzeuge einen illustrierten Film mit überprüfbarem MP4, bearbeitbaren Quelldateien, Untertiteln und Herkunftsnachweisen. Drehbuch, Bilder und React-Code allein sind kein fertiges Video. Unvollständige Produktionen als solche kennzeichnen.
+
+**Kein Branding im Film:** Niemals eigenständig Projektname („erklärbär“), Hersteller-/Kanalnamen, Logos, Wasserzeichen, Schulfach-Badges oder dekorative Ecklabels erzeugen. Das gilt für Bildprompts, Vorlagen, Szenen, Overlays und Abspänne. Fachlich notwendige Titel und Diagrammbeschriftungen sind davon zu unterscheiden. Vor Auslieferung alle vier Bildecken sowie den Anfang und das Ende auf unerwünschte Einblendungen prüfen.
 
 ## Einstieg
 
@@ -48,9 +50,11 @@ Vor einer neuen Produktion ausdrücklich kontrollieren: keine fremden Datumsanga
 
 ## Revision und Auslieferung
 
-`out/` ist ausschließlich der übersichtliche Ausgabeordner für Anwender: aktuelles sprechend benanntes MP4, optional gleichnamige SRT und verständliche `kosten.txt`. Kosten als tatsächlich abgerechnet oder geschätzt kennzeichnen; keine ungeprüfte Summe als Rechnung ausgeben. Die SRT ist eine zuschaltbare Untertiteldatei für Player/Videoportale, kein erforderlicher Bestandteil zum Abspielen des MP4. Nicht ungefragt einbrennen.
+`out/` ist ausschließlich der übersichtliche Ausgabeordner für Anwender: aktuelles sprechend benanntes MP4, optional gleichnamige SRT, verständliche `kosten.txt` und bei Bedarf `quellen-und-lizenzen.txt`. Die Begleitdatei enthält Sachquellen, Urheber, Medienherkunft, Lizenzlinks, erforderliche Namensnennung, Bearbeitungshinweise und Angaben zur KI-Erzeugung. Kosten als tatsächlich abgerechnet oder geschätzt kennzeichnen; keine ungeprüfte Summe als Rechnung ausgeben. Die SRT ist eine zuschaltbare Untertiteldatei für Player/Videoportale, kein erforderlicher Bestandteil zum Abspielen des MP4. Nicht ungefragt einbrennen.
 
-Prüfprotokolle, Quellen-Credits, Messwerte, interne JSON-Dateien und Prüfbilder nach `production/reports/`, Vorschauen nach `production/previews/`, temporäre Renderdateien nach `production/work/`. Für den Nutzer relevante Attribution auch im Film selbst vorsehen. Keine internen Dateien in `out/` verstreuen. Bei Migration vorhandener Projekte technische Dateien entsprechend umordnen und Werkzeugpfade mit anpassen.
+Keine Quellen-, Lizenz-, Credit- oder Herkunftseinblendungen im Bild und keinen Quellen-/Lizenzabspann erstellen, sofern nicht ausdrücklich beauftragt. Die Angaben gehören in die Begleitdatei. Bei Weitergabe muss erforderliche Attribution verfügbar bleiben, etwa über die mitgelieferte Datei oder eine Videobeschreibung. Medien bevorzugen, deren Bedingungen diese Form erlauben; verlangt ein Medium zwingend Einblendungen im Film, ein anderes geeignetes Medium wählen statt die Vorgabe stillschweigend zu verletzen. Fachlich notwendige Kennzeichnungen eines Modells oder einer Vereinfachung bleiben Bestandteil der Erklärung.
+
+Interne Prüfprotokolle, Messwerte, interne JSON-Dateien und Prüfbilder nach `production/reports/`, Vorschauen nach `production/previews/`, temporäre Renderdateien nach `production/work/`. Keine internen Dateien in `out/` verstreuen. Bei Migration vorhandener Projekte technische Dateien entsprechend umordnen und Werkzeugpfade mit anpassen.
 
 Pro Video einen sprechenden festen Namen über `production/brief.json` → `exportName` festlegen, z. B. `ursachen-der-franzoesischen-revolution`. MP4 und SRT teilen denselben Basisnamen. Keine Zeitstempel oder laufenden Versionsnummern als Standard. Zunächst in eine temporäre Datei schreiben, prüfen, dann den bisherigen Export ersetzen. Bei Fehlern den bisherigen Export erhalten. Historische Fassungen nur auf ausdrücklichen Wunsch behalten.
 

@@ -6,6 +6,7 @@ In `production/reports/qa.md` für jedes Kriterium PASS, FAIL, SKIP oder UNVERIF
 - Fakten: Aussagen mit konkret gelesenen Quellen verknüpft, Daten und präzise Diagramme geprüft, keine erfundenen Zitate. Vereinfachungen benennen.
 - Didaktik: konkreter Einstieg, verständlicher Mechanismus, angemessenes Tempo, Transferfrage, keine redundante Textüberlastung.
 - Bild: Dateien vorhanden und gesichtet, konsistent, keine störende Schrift oder historische Fehler, gut lesbar, sichere Ränder. Repräsentative echte Renderbilder und Übergänge prüfen.
+- Einblendungen: alle vier Bildecken, Anfang und Ende prüfen. Keine Projekt-/Kanal-/Herstellernamen, Logos, Wasserzeichen oder dekorativen Schulfach-Badges. Keine Quellen-/Lizenzfußzeilen oder entsprechenden Abspänne; Nachweise in der Begleitdatei.
 - Zeit: tatsächliche Audiolängen, keine verlorenen oder abgeschnittenen Sprachsegmente, Untertitel gegen Audio, gemeinsame Schnittgrenzen, gültige SRT.
 - Ton: Anfang, Schnitte und Ende sowie möglichst vollständige Mischung abhören. Verständliche Sprache, korrekte Aussprache, unauffällige Musik, keine Übersteuerung oder abrupten Schleifen. Lautheit des decodierten Exports messen.
 - Rechte: Bildherkunft, Providerbedingungen, Schrift, Sprecherrechte, konkrete Musikaufnahme und Komposition, nötige Credits und KI-Hinweis. Keine Geheimnisse im Paket.
@@ -14,3 +15,5 @@ In `production/reports/qa.md` für jedes Kriterium PASS, FAIL, SKIP oder UNVERIF
 
 `node tools/studio.mjs qa videos/NAME` schreibt technische Prüfungen und Messungen. Sicht-/Hörfreigaben müssen danach separat ergänzt werden. Ein erfolgreicher Programmlauf ist keine erfolgreiche Videoproduktion.
 
+
+Quellen, Lizenzen und Herkunft stehen außerhalb des Films in out/quellen-und-lizenzen.txt. Keine Quellenfußzeilen, Lizenztafeln oder entsprechenden Abspänne ohne ausdrücklichen Auftrag. Die Datei enthält nötige Namensnennung, Originalquelle, Lizenzlink, Änderungen und KI-Hinweise. Bei Weitergabe mitliefern oder die erforderlichen Angaben in der Videobeschreibung verfügbar halten. Falls ein Medium zwingend Attribution im Bild verlangt, ein anderes passendes Medium wählen.

@@ -58,13 +58,18 @@ Eigene Aufnahmen: `recording … --file PFAD --allow-upload --allow-paid`, optio
 Für reine Tonrevisionen nach `mix` mit unveränderter Timeline: `node tools/remux-audio.mjs videos/NAME`. Der vorhandene finale Videostream wird ohne erneutes Bildrendern übernommen. Danach `qa` ausführen. Lautstärke der Musik pro Produktion über `production/mix-settings.json` mit `musicGainDb` einstellen; keine globale Lautstärkeänderung für alle Videos.
 
 
-Dateinamen und Speicher: `production/brief.json` enthält `exportName`, z. B. `ursachen-der-franzoesischen-revolution`. Standard sind genau ein aktuelles MP4 und eine gleichnamige SRT. Korrekturen werden temporär geschrieben, geprüft und ersetzen dann die Ausgabe. Alte Exporte und doppelte Medienarchive nicht automatisch aufheben. Unter `production/render-source/` liegt nur der aktuelle kleine Quellstand; Bilder und Ton liegen einmalig in der Produktion. Historische Fassungen nur auf ausdrücklichen Wunsch behalten.
+Dateinamen und Speicher: `production/brief.json` enthält `exportName`, z. B. `ursachen-der-franzoesischen-revolution`. Standard sind ein aktuelles MP4, optionale gleichnamige SRT, kosten.txt und bei Bedarf quellen-und-lizenzen.txt. Korrekturen werden temporär geschrieben, geprüft und ersetzen dann die Ausgabe. Alte Exporte und doppelte Medienarchive nicht automatisch aufheben. Unter `production/render-source/` liegt nur der aktuelle kleine Quellstand; Bilder und Ton liegen einmalig in der Produktion. Historische Fassungen nur auf ausdrücklichen Wunsch behalten.
 
 
-Der Ausgabeordner ist für Anwender gedacht: nur MP4, optional gleichnamige SRT und kosten.txt. Technische Belege liegen unter production/reports, Vorschauen unter production/previews und temporäre Renderdateien unter production/work. Die SRT kann ein Player (z. B. VLC) bei gleichem Dateibasisnamen neben dem MP4 als zuschaltbare Untertitel laden. Für YouTube lässt sie sich separat als Untertitelspur hochladen; zum normalen Abspielen des Films ist sie nicht nötig.
+Der Ausgabeordner ist für Anwender gedacht: MP4, optional gleichnamige SRT, kosten.txt und bei Bedarf quellen-und-lizenzen.txt. Technische Belege liegen unter production/reports, Vorschauen unter production/previews und temporäre Renderdateien unter production/work. Die SRT kann ein Player (z. B. VLC) bei gleichem Dateibasisnamen neben dem MP4 als zuschaltbare Untertitel laden. Für YouTube lässt sie sich separat als Untertitelspur hochladen; zum normalen Abspielen des Films ist sie nicht nötig.
 
 ## Neue Themen und Stilreferenzen
 
 Jede Produktion erhält eigenen Filmcode unter `videos/<slug>/src/index.ts`. Die gemeinsamen Dateien in renderer/ sind Vorlagen und Bausteine, keine Stilpflicht. Für Studio: `npm run studio -- videos/NAME/src/index.ts --public-dir=videos/NAME/public --props=videos/NAME/production/render-props.json`.
 
 Ein Bild kann als Stilreferenz mitgegeben werden: „Erstelle ein Video über den Wasserkreislauf; orientiere die Bildsprache an diesem Referenzbild, übernimm aber nicht dessen Motiv.“ Der Agent sichert und betrachtet die Referenz, entwickelt daraus die Stilbibel und passt Illustrationen, Farben, Typografie, Diagramme und Bewegung an. Das Revolutionsvideo ist keine automatische Vorlage für neue Filme.
+
+
+Quellen, Lizenz- und Herkunftshinweise werden standardmäßig nicht im Video eingeblendet. Die verständliche Begleitdatei out/quellen-und-lizenzen.txt enthält die Nachweise. Beim Weitergeben mitliefern beziehungsweise erforderliche Attribution bei einem Upload in die Videobeschreibung übernehmen.
+
+Videos erhalten kein automatisch erzeugtes Branding: keine Projekt- oder Kanalnamen, Logos, Wasserzeichen oder dekorativen Schulfach-Ecklabels. „erklärbär“ bezeichnet nur das Produktionswerkzeug. Quellen, Lizenzen und Herkunft stehen in der Begleitdatei; fachliche Überschriften und Diagrammbeschriftungen bleiben Teil des Films.

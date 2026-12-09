@@ -2,6 +2,7 @@ import {cpSync,copyFileSync,mkdirSync,existsSync} from 'node:fs';
 import {resolve,basename} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {read,write,inside,fileHash} from './core.mjs';
+import {writeAttribution} from './attribution.mjs';
 // Nur ein aktueller, kleiner Quellstand. Medien bleiben einmalig in der Produktion.
 export function archiveRender(root,output,props){
  const target=inside(root,'production/render-source');
@@ -18,6 +19,7 @@ export function archiveRender(root,output,props){
   write(inside(root,'out/kosten.txt'),`API-Kosten\n\nSchätzung: ${c.estimatedTotalUSD??'nicht erfasst'} US-Dollar.\nBudget: ${c.budgetEUR??'nicht erfasst'} Euro.\nTatsächlich abgerechnet: ${c.actualBilledAmount??'nicht abgefragt'}.\n\n${c.note||'Verbindlich ist die Abrechnung des API-Anbieters.'}\n`);
  }
  console.log('Aktueller Quellstand aktualisiert: '+target);
+ writeAttribution(root);
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
  const root=resolve(process.argv[2]),render=read(inside(root,'production/reports/last-render.json'));

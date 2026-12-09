@@ -15,7 +15,7 @@ Eine Produktion pro Verzeichnis `videos/<slug>/`. Originale und wiederverwendbar
 | `production/voice-index.json` | Cacheindex tatsächlich erzeugter Sprachsegmente |
 | `production/timeline.json` | auf Audio aufgelöste Zeiten |
 | `public/assets/` | lokale Renderdateien einschließlich Mischung |
-| `out/` | aktuelles MP4, optional gleichnamige SRT, kosten.txt |
+| `out/` | aktuelles MP4, optional gleichnamige SRT, kosten.txt, bei Bedarf quellen-und-lizenzen.txt |
 | `production/reports/` | technische Belege, Credits, Messungen und Prüfbilder |
 | `production/previews/` | aktuelle Vorschauen |
 | `production/work/` | temporäre Renderdateien |
@@ -27,6 +27,7 @@ Didaktik: vom konkreten Beispiel zur Erklärung, eine zentrale Idee pro Abschnit
 Bei Revisionen im bestehenden Verzeichnis bleiben. Cache hängt von Text, Provider, Modell, Einstellungen und Modell-/Assetversion ab. Nach Bildänderungen Stimme erhalten; nach Sprachänderungen nachfolgende Zeiten und Mischung aktualisieren. Originalmaterial nicht überschreiben.
 
 Die geplante Laufzeit ist ein Ziel, kein Zeitnachweis. Erst die tatsächliche Aufnahme entscheidet. Nie geschätzte Zeiten als verifiziert ausgeben.
+
 
 
 

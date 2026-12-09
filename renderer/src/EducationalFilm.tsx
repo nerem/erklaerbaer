@@ -34,7 +34,6 @@ function Dates(){
 function Shot({scene,assets}:{scene:Scene;assets:Asset[]}){
  const asset=assets.find(a=>a.id===scene.assetIds[0]);
  const image=asset?.kind==='image'?asset.path.replace(/^public\//,''):null;
- const graphic=['estates','causes','dates'].includes(scene.component);
  return <AbsoluteFill style={{color:palette.paper}}>
    <Paper dark/>
    {image&&<><Camera src={image} duration={scene.end-scene.start} direction={scene.id==='s04'?-1:1} detail={scene.id==='s04'}/><AbsoluteFill style={{background:'linear-gradient(90deg,rgba(18,33,45,.93) 0%,rgba(18,33,45,.6) 35%,rgba(18,33,45,.02) 70%)'}}/></>}
@@ -43,28 +42,22 @@ function Shot({scene,assets}:{scene:Scene;assets:Asset[]}){
    {scene.component==='dates'&&<Dates/>}
    {scene.component!=='causes'&&<EditorialTitle kicker={scene.kicker} title={scene.title}/>}
    {scene.component==='causes'&&<div style={{position:'absolute',left:112,top:90,fontFamily:sans,fontSize:23,letterSpacing:5,color:palette.ochre}}>DIE URSACHEN WIRKEN ZUSAMMEN</div>}
-   {graphic&&<div style={{position:'absolute',right:88,top:65,fontSize:22,fontFamily:sans,color:palette.muted}}>erklärbär · Geschichte</div>}
-   {!graphic&&<div style={{position:'absolute',right:88,bottom:70,fontSize:22,fontFamily:sans,color:palette.paper,opacity:.8}}>Illustrative Rekonstruktion · KI-generiert</div>}
-   <div style={{position:'absolute',left:112,bottom:64,fontSize:21,fontFamily:sans,color:palette.muted}}>Quellen: {scene.claimIds.includes('c03')||scene.claimIds.includes('c04')?'DHM · Herder Staatslexikon':scene.claimIds.includes('c01')?'bpb · Château de Versailles':'DHM · Château de Versailles'}</div>
  </AbsoluteFill>;
 }
 function VisualScene({scene,assets,first}:{scene:Scene;assets:Asset[];first:boolean}){
  const f=useCurrentFrame(),{fps}=useVideoConfig();
  return <AbsoluteFill style={{opacity:first?1:interpolate(f,[0,.33*fps],[0,1],clamp)}}><Shot scene={scene} assets={assets}/></AbsoluteFill>;
 }
-function Credits(){
- return <AbsoluteFill style={{background:palette.ink,color:palette.paper,justifyContent:'center',alignItems:'center',textAlign:'center',fontFamily:sans}}><div style={{fontFamily:serif,fontSize:64,marginBottom:46}}>erklärbär</div><div style={{fontSize:30,lineHeight:1.8}}>Illustrationen und Sprecherstimme: KI-generiert<br/>Musik: „Long note One“ · Kevin MacLeod<br/>incompetech.com · CC BY 4.0<br/>creativecommons.org/licenses/by/4.0/<br/>Musik gekürzt, ausgeblendet und unter Sprache abgesenkt.</div><div style={{fontSize:24,color:palette.muted,marginTop:40}}>Quellen: DHM · bpb · Château de Versailles · Herder Staatslexikon</div></AbsoluteFill>;
-}
 export const EducationalFilm:React.FC<FilmProps>=({timeline,assets})=>{
  const {fps}=useVideoConfig();
- if(!timeline.scenes.length)return <AbsoluteFill style={{background:palette.ink,color:palette.paper,fontFamily:sans,justifyContent:'center',alignItems:'center',fontSize:42}}>erklärbär · Produktionsdaten laden – kein fertiges Video</AbsoluteFill>;
+ if(!timeline.scenes.length)return <AbsoluteFill style={{background:palette.ink,color:palette.paper,fontFamily:sans,justifyContent:'center',alignItems:'center',fontSize:42}}>Produktionsdaten laden – kein fertiges Video</AbsoluteFill>;
  return <AbsoluteFill style={{background:palette.ink}}>
   {timeline.scenes.map((s,i)=>{
     const from=Math.round(s.start*fps),end=Math.round(s.end*fps);
     return <Sequence key={s.id} from={from} durationInFrames={Math.min(end+Math.round(.33*fps),Math.ceil(timeline.duration*fps))-from} name={s.id+' · '+s.kicker}><VisualScene scene={s} assets={assets} first={i===0}/></Sequence>;
   })}
-  {!!timeline.endCardSeconds&&<Sequence from={Math.round((timeline.duration-timeline.endCardSeconds)*fps)} durationInFrames={Math.round(timeline.endCardSeconds*fps)} name="Quellen und Credits"><Credits/></Sequence>}
   <Audio src={staticFile('assets/mix.wav')}/>
  </AbsoluteFill>;
 };
+
 

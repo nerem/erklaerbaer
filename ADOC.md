@@ -226,3 +226,9 @@ Vollständiges Abhören, subjektive Natürlichkeit, historische Plausibilität u
 Provider ändern ihre APIs und Modelle. Der Status des aktuellen OpenAI-Sprachmodells und die bereits dokumentierte nötige Migration stehen in [references/providers.md](skills/educational-video/references/providers.md). Dortige Hinweise vor späteren Produktionen prüfen; ein neuer Modellname allein macht einen alten Adapter nicht kompatibel.
 
 Weitere Einstiegspunkte: [README.md](README.md) für Benutzung und Befehle, [AGENTS.md](AGENTS.md) für Projektregeln und [SKILL.md](skills/educational-video/SKILL.md) für das vollständige Arbeitsverfahren.
+
+## Ergänzung: Quellen und Lizenzen außerhalb des Videos
+
+Standardmäßig gibt es keine Quellenfußzeilen oder Quellen-/Lizenzabspänne im Film. tools/attribution.mjs erstellt bei finalen Exporten die Begleitdatei out/quellen-und-lizenzen.txt aus Sachquellen, Credits und Assetmanifest. Diese nutzerrelevante Datei ist neben Film, optionaler SRT und kosten.txt im Ausgabeordner erlaubt. Interne Detailbelege bleiben unter production/. Bei Weitergabe müssen erforderliche Urheber- und Lizenzangaben verfügbar bleiben, beispielsweise durch die Begleitdatei oder eine Videobeschreibung. Ein Abspann wird nicht zur Attribution benötigt und nur auf ausdrücklichen gestalterischen Auftrag vorgesehen.
+
+Gestaltungsregel: keine eigenständig erzeugten Projekt-/Kanal-/Herstellermarken, Logos, Wasserzeichen oder dekorativen Schulfach-Ecklabels im Video. Der Projektname ist keine automatisch einzublendende Bildmarke. Diese Vorgabe wird in AGENTS.md, Skill und Sichtprüfung verankert.

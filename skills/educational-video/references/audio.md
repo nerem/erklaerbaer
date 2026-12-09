@@ -2,7 +2,7 @@
 
 ## Generierte Stimme
 
-Eine konsistente natürliche deutsche Stimme. Kurze zusammenhängende Sinnabschnitte synthetisieren und jedes Ergebnis mit ffprobe messen. Zu kleine Einheiten können die Sprachmelodie verschlechtern: bei Hörprüfung zu größeren Abschnitten wechseln und anschließend ausrichten. Originaltext, Aussprache-Normalisierung und tatsächlich gesendeten Text erhalten. Keine Nachahmung realer Personen ohne Erlaubnis. KI-Stimme in Credits kennzeichnen.
+Eine konsistente natürliche deutsche Stimme. Kurze zusammenhängende Sinnabschnitte synthetisieren und jedes Ergebnis mit ffprobe messen. Zu kleine Einheiten können die Sprachmelodie verschlechtern: bei Hörprüfung zu größeren Abschnitten wechseln und anschließend ausrichten. Originaltext, Aussprache-Normalisierung und tatsächlich gesendeten Text erhalten. Keine Nachahmung realer Personen ohne Erlaubnis. KI-Stimme in der Begleitdatei kennzeichnen.
 
 Der CLI-Standard nutzt gemessene Synthesesegmentgrenzen als Untertitelgrenzen einschließlich möglicher Randstille. Keine wortgenaue Ausrichtung und keine geprüfte Aussprache. Keine Wortzeiten aus Zeichenlängen ableiten.
 
@@ -23,4 +23,5 @@ Rechte sowohl an Komposition als auch konkreter Aufnahme klären, einschließlic
 SRT nur aus tatsächlichem Alignment oder nachweisbaren Segmentgrenzen. Kurze Phrasen, meist höchstens zwei Zeilen. Lücken, Überlappungen und Grenzen anhand der Aufnahme prüfen. Strukturprüfung und Hörprüfung unterscheiden.
 
 Erfahrung aus der ersten Hör-Rückmeldung: Eine pauschale Musiklautstärke von 0,07 plus Ducking war bei einer bereits leisen Streicherfläche kaum wahrnehmbar. Pegel anhand der konkreten Aufnahme kalibrieren. Produktionsbezogene Korrektur über `production/mix-settings.json` (`musicGainDb`); Fades und Ducking beibehalten. Reine Tonänderungen können mit `tools/remux-audio.mjs` ohne erneutes Bildrendern exportiert werden.
+
 

@@ -11,7 +11,7 @@ Standard: hochwertiges illustriertes Sachbuch als Film. Papiertextur, kontrollie
 
 Stilbibel: Hexfarben und Bedeutung, Licht, Kanten, Textur, Schrift und Lizenz, wiederkehrende Figuren, Format, Sicherheitsränder, Kamera. Keine Übernahme der Identität lebender Künstler. Referenzbilder wiederverwenden; nicht voraussetzen, dass ein Provider feste Seeds unterstützt.
 
-Bildprompt: präzises Motiv, räumliche Beziehungen, Bildausschnitt, Stilbibel, ruhige Textbereiche und zusätzliche Ränder. Keine Schrift oder Zahlen im generierten Bild. Präzise Diagramme und Karten nachträglich programmatisch setzen. Jede Illustration prüfen; historische Rekonstruktion kennzeichnen.
+Bildprompt: präzises Motiv, räumliche Beziehungen, Bildausschnitt, Stilbibel, ruhige Textbereiche und zusätzliche Ränder. Keine Schrift oder Zahlen im generierten Bild. Präzise Diagramme und Karten nachträglich programmatisch setzen. Jede Illustration prüfen; historische Rekonstruktion in der Begleitdatei kennzeichnen, nicht als Herkunftsfußzeile im Film.
 
 Bewegung nach Bedeutung: Annäherung zum Einstieg, Detailaufnahme beim relevanten Objekt, gezeichnete Kausalpfeile, Hervorhebung zur Stimme. Karten brauchen korrekte Geometrie, Zeitstrahlen korrekte Daten; symbolische Abstände kennzeichnen. Parallaxe nur mit getrennten Ebenen. Bei Vollbildern kleine Kamerabewegungen. Keine Dauerbewegung, kein Springen, keine zufälligen Übergänge.
 
@@ -29,3 +29,6 @@ Ein bereitgestelltes Bild ist eine gleichberechtigte Eingabe und hat als Stilvor
 5. Auch Programmzeichnungen, Karten, Diagramme, Formeln, Beschriftungen und Übergänge an die neue Gestaltung anpassen. Historische Ocker-/Indigofarben und Georgia sind keine universellen Vorgaben.
 
 Ohne Referenz: ausdrücklichen Stilwunsch verwenden; ansonsten anhand Thema und Zielgruppe eine passende eigene Bildsprache ausarbeiten. Bestehende Produktionen nicht als versteckte Stilvorgabe behandeln. Ein Stilwechsel eines vorhandenen Films erneuert primär Bilder und Gestaltung, nicht unnötig die Sprecheraufnahme.
+
+
+Kein Branding erzeugen: weder im Bildprompt noch im React-Filmcode Projekt-/Kanal-/Herstellernamen, Logos, Wasserzeichen oder dekorative Schulfach-Ecklabels hinzufügen. „erklärbär“ ist der Name des Produktionswerkzeugs, keine Bildmarke im Film. Fachlich notwendige Titel, Datumsangaben und Diagrammbeschriftungen bleiben Teil der Erklärung. Bei Sichtprüfung alle vier Ecken kontrollieren.
