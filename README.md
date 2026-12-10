@@ -1,42 +1,55 @@
 # erklärbär
 
-Wie Agent, Skill, Provider und Renderer zusammenspielen, beschreibt [ADOC.md](ADOC.md) mit Ablaufdiagrammen, Komponenten, Zugangsdaten und Architekturentscheidungen.
+**An agent-assisted workflow for creating illustrated educational videos.** Describe a topic, audience, and style in natural language; the agent researches and plans the film, prepares narration and visuals, and uses Remotion and FFmpeg to produce an editable video project.
 
-Beispiel für einen neuen Auftrag mit Stilreferenzbild:
+This is a local, file-based workflow for a coding agent, not a hosted service or a one-command video generator. The agent makes the research, teaching, design, and quality decisions; the included tools handle operations such as speech synthesis, timing, audio mixing, rendering, and technical checks.
 
-> Erstelle ein 75-sekündiges Video zum Wasserkreislauf für Klasse 6. Orientiere die Gestaltung am angehängten Referenzbild. Deutsche Sprecherstimme, dezente Musik, optionale Untertitel. API-Budget maximal 2 Euro.
+> Create a German educational video about the water cycle for sixth grade. Use the attached image as a visual style reference, a calm narration, optional subtitles, and an API budget of at most €2.
 
-Dein Video-Agent für illustrierte Lernvideos. Öffne diesen Projektordner in Codex und beschreibe das nächste Video auf Deutsch. Die `AGENTS.md` verweist auf den aktiven Skill unter `.agents/skills/educational-video/`. Jede Produktion bekommt einen eigenen Ordner unter `videos/`; Originale und wiederverwendbare Assets bleiben erhalten; korrigierte Exporte ersetzen die bisherige Ausgabe.
+The included [project instructions](AGENTS.md) currently default to German responses and production documents. You can request another language for a particular project.
 
-Beispiel: „Erstelle ein 75-sekündiges Video zur Photosynthese für die 7. Klasse, auf Deutsch, im Stil Scientific Editorial, mit natürlicher Sprecherstimme, dezenter Musik, Untertiteln und Quellen.“
+## What it does
 
-## Stand
+- Organizes each production under `videos/<slug>/`, with its own storyboard, sources, assets, audio, timeline, and film-specific Remotion code.
+- Supports user-provided visual references, generated illustrations, and precise diagrams and animations drawn in code.
+- Times scenes using measured narration segments. The default SRT uses segment boundaries, not word-level alignment.
+- Renders a compact H.264/AAC MP4, optional subtitles, and separate source and license information. It does not add project branding or a credits screen automatically.
+- Supports targeted revisions and reuses matching voice segments. A sound-only change can reuse the existing video stream.
 
-Videoproduktionen unter `videos/` sind lokal und werden nicht ins Git-Repository aufgenommen. Auf anderen Rechnern sind sie daher nur verfügbar, wenn sie separat übertragen oder gesichert werden. `production/reports/last-render.json` verweist jeweils auf den letzten tatsächlichen Export; Prüfstand und Grenzen stehen in der zugehörigen `production/reports/qa.md`.
+`videos/` is deliberately ignored by Git. Productions, including their editable sources and media, stay on the local machine and need a separate backup or transfer. A fresh clone contains no example production.
 
-## Einmalige Einrichtung
+## Requirements
 
-In einer Umgebung mit freigegebenem Netzwerk:
+- Node.js and npm; versions are pinned in `package-lock.json`.
+- A coding agent that can use the project instructions and skills, such as Codex.
+- FFmpeg and ffprobe: the project can use its npm binary packages, or `FFMPEG_PATH` and `FFPROBE_PATH` can point to local binaries.
+- Remotion's bundled browser for rendering (`npx remotion browser ensure`).
+- A configured speech provider for generated narration: OpenAI, ElevenLabs, or an optional local Piper installation and separately acquired voice model. Credentials belong in environment variables; `.env.example` documents their names and is not loaded automatically.
+- Network access and any applicable budget authorization for cloud providers, research, and installation. Python dependencies are managed with uv.
 
-```powershell
-npm install
+Remotion and other dependencies have their own licensing terms. In particular, Remotion is not MIT-licensed; see [Credits and third-party licenses](.agents/skills/educational-video/CREDITS.md).
+
+## Setup
+
+From the project directory:
+
+```bash
+npm ci
 npm run skills:install
 npm run typecheck
 npm test
 node tools/studio.mjs doctor
 ```
 
-Das Lockfile ist vorhanden; `npm ci` installiert die festgelegten Pakete reproduzierbar. FFmpeg/ffprobe werden aus den lokalen npm-Paketen automatisch gefunden; alternativ `FFMPEG_PATH`/`FFPROBE_PATH` setzen. Die freigegebenen Installationsskripte für ffmpeg-static und esbuild müssen ausgeführt werden dürfen. Remotion benötigt zusätzlich seinen gebündelten Browser (`npx remotion browser ensure`). Organisationsabhängige Lizenzbedingungen vor produktivem Einsatz klären: [Remotion](https://www.remotion.dev/docs/license/pricing).
+The official Remotion Agent Skills are installed separately from their upstream repository; they are not shipped or relicensed here. Some npm environments require explicit approval for the `ffmpeg-static` and `esbuild` install scripts. On Windows, `./tools/studio.ps1 doctor` can also import the relevant user-level environment variables without printing their values.
 
-Stimme wählen: OpenAI (`OPENAI_API_KEY`), ElevenLabs (`ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`) oder lokales Piper. `.env.example` beschreibt die Variablen; sie wird nicht automatisch geladen. Schlüssel nur lokal setzen, nicht in Chat oder Repository speichern. Für Piper: `uv sync --project tools/local-audio`, vorhandenes lizenziertes deutsches ONNX-Modell samt Konfiguration bereitstellen und `PIPER_MODEL` setzen. Modellgewichte sind nicht enthalten.
+Open the repository in your coding agent and describe the video you want. The agent reads [AGENTS.md](AGENTS.md) and the [educational-video skill](.agents/skills/educational-video/SKILL.md), then creates a production and its film-specific `src/index.ts`.
 
-Unter Windows übernimmt `./tools/studio.ps1 doctor` auch nachträglich gesetzte Benutzer-Umgebungsvariablen, ohne Schlüsselwerte auszugeben. Dieselbe Startdatei kann alle Befehle ersetzen, etwa `./tools/studio.ps1 voice videos/NAME --provider openai --allow-paid`. Sie ändert keine Netzwerk- oder Berechtigungseinstellungen.
+## Continue a production
 
-## Produktion fortsetzen
+For an existing `videos/NAME/` production with an approved OpenAI API budget:
 
-Nach Providerwahl und Einrichtung, Beispiel mit OpenAI und autorisierten API-Kosten:
-
-```powershell
+```bash
 node tools/studio.mjs voice videos/NAME --provider openai --allow-paid
 node tools/studio.mjs prepare videos/NAME
 node tools/studio.mjs mix videos/NAME
@@ -45,33 +58,29 @@ node tools/studio.mjs render videos/NAME
 node tools/studio.mjs qa videos/NAME
 ```
 
-`NAME` steht für eine vorhandene lokale Produktion. Der Standardexport ist kompakt: Bei einer Produktionsfläche von 1920 × 1080 entsteht ein Video mit 1440 × 810. Für Full HD `node tools/studio.mjs render videos/NAME --full-hd` verwenden. Die Vorschau wird weiterhin kleiner gerendert.
+The `--allow-paid` switch permits the API call; it does **not** enforce a spending limit. The agent must track the authorized budget. The default final export is 1440 × 810 when the production canvas is 1920 × 1080; add `--full-hd` for the full canvas resolution. Previews are temporary and can be removed after successful verification.
 
-Vor `mix` eine passende Musikaufnahme mit dokumentierten Kompositions- und Aufnahmerechten im Assetmanifest auswählen. Ohne passende Aufnahme entsteht eine Mischung nur mit Stimme; dieser offene Wunsch muss dann ausdrücklich berichtet werden. Vorschau sichten und abhören, Fehler beheben, erst danach finale Fassung freigeben. Technische QA ersetzt diese Prüfung nicht.
+`out/` contains the current MP4, an optional same-named SRT, `kosten.txt`, and, when needed, `quellen-und-lizenzen.txt`. Supply required attribution alongside the video when sharing it. Technical reports, preview images, and temporary files remain under `production/`.
 
-## Gezielt überarbeiten
+## Revisions and quality
 
-„Ändere nur Szene s03“ genügt als Auftrag an Codex. Sprachsegmente und Bilder sind versioniert bzw. nach Inhalt zwischengespeichert. Technisch: `voice … --scene s03`, danach `prepare`, `mix` und `render … --preview --scene s03`. Bildwechsel über `register` mit gleicher Asset-ID und neuen Metadaten; alte Dateien bleiben erhalten. Exporte verwenden feste sprechende Namen aus brief.json → exportName und werden nach erfolgreicher Prüfung ersetzt. Keine automatischen Versionsarchive.
+Ask for a specific scene by its stable ID, for example “Change only scene s03.” Text changes require new audio for the affected segments and updated timing; visual changes can usually retain the existing narration. For a sound-only revision with an unchanged timeline, `node tools/remux-audio.mjs videos/NAME` reuses the video stream.
 
-Eigene Aufnahmen: `recording … --file PFAD --allow-upload --allow-paid`, optional `--transcript TEXTDATEI`. Danach Transkript und Alignment gegen die Aufnahme prüfen, Szenentext abgleichen und `recording-timeline … --reviewed`. Das Original bleibt erhalten. Ohne Uploadfreigabe keine Übertragung; lokale Transkription ist bisher nicht implementiert.
+For a supplied recording, `recording` supports external transcription and forced alignment when the required providers are configured and upload and paid calls are authorized. Review the transcript and alignment before building the recording timeline. Local transcription is not currently implemented.
 
-`tools/studio.mjs` zeigt ohne Argumente alle Befehle. Es ist eine Werkzeugkette für den Agenten; Recherche, Drehbuch und fachliche Szenenentwicklung übernimmt Codex mit dem Skill.
+The technical QA checks media properties and loudness; it does not replace listening to the narration, reviewing transitions and subtitles, checking facts, or confirming the rights of third-party assets. Open issues belong in each production's `production/reports/qa.md`.
 
-Für reine Tonrevisionen nach `mix` mit unveränderter Timeline: `node tools/remux-audio.mjs videos/NAME`. Der vorhandene finale Videostream wird ohne erneutes Bildrendern übernommen. Danach `qa` ausführen. Lautstärke der Musik pro Produktion über `production/mix-settings.json` mit `musicGainDb` einstellen; keine globale Lautstärkeänderung für alle Videos.
+## Project layout
 
+```text
+.agents/skills/educational-video/  Workflow, references, credits, and helper scripts
+tools/                            CLI, provider adapters, and media checks
+renderer/                         Shared Remotion components
+videos/<slug>/                    Local, Git-ignored productions
+```
 
-Dateinamen und Speicher: `production/brief.json` enthält `exportName`, z. B. `ursachen-der-franzoesischen-revolution`. Standard sind ein aktuelles MP4, optionale gleichnamige SRT, kosten.txt und bei Bedarf quellen-und-lizenzen.txt. Korrekturen werden temporär geschrieben, geprüft und ersetzen dann die Ausgabe. Alte Exporte und doppelte Medienarchive nicht automatisch aufheben. Unter `production/render-source/` liegt nur der aktuelle kleine Quellstand; Bilder und Ton liegen einmalig in der Produktion. Historische Fassungen nur auf ausdrücklichen Wunsch behalten.
+See [ADOC.md](ADOC.md) for architecture and implementation details.
 
+## License
 
-Der Ausgabeordner ist für Anwender gedacht: MP4, optional gleichnamige SRT, kosten.txt und bei Bedarf quellen-und-lizenzen.txt. Technische Belege liegen unter production/reports, Vorschauen unter production/previews und temporäre Renderdateien unter production/work. Die SRT kann ein Player (z. B. VLC) bei gleichem Dateibasisnamen neben dem MP4 als zuschaltbare Untertitel laden. Für YouTube lässt sie sich separat als Untertitelspur hochladen; zum normalen Abspielen des Films ist sie nicht nötig.
-
-## Neue Themen und Stilreferenzen
-
-Jede Produktion erhält eigenen Filmcode unter `videos/<slug>/src/index.ts`. Die gemeinsamen Dateien in renderer/ sind Vorlagen und Bausteine, keine Stilpflicht. Für Studio: `npm run studio -- videos/NAME/src/index.ts --public-dir=videos/NAME/public --props=videos/NAME/production/render-props.json`.
-
-Ein Bild kann als Stilreferenz mitgegeben werden: „Erstelle ein Video über den Wasserkreislauf; orientiere die Bildsprache an diesem Referenzbild, übernimm aber nicht dessen Motiv.“ Der Agent sichert und betrachtet die Referenz, entwickelt daraus die Stilbibel und passt Illustrationen, Farben, Typografie, Diagramme und Bewegung an. Das Revolutionsvideo ist keine automatische Vorlage für neue Filme.
-
-
-Quellen, Lizenz- und Herkunftshinweise werden standardmäßig nicht im Video eingeblendet. Die verständliche Begleitdatei out/quellen-und-lizenzen.txt enthält die Nachweise. Beim Weitergeben mitliefern beziehungsweise erforderliche Attribution bei einem Upload in die Videobeschreibung übernehmen.
-
-Videos erhalten kein automatisch erzeugtes Branding: keine Projekt- oder Kanalnamen, Logos, Wasserzeichen oder dekorativen Schulfach-Ecklabels. „erklärbär“ bezeichnet nur das Produktionswerkzeug. Quellen, Lizenzen und Herkunft stehen in der Begleitdatei; fachliche Überschriften und Diagrammbeschriftungen bleiben Teil des Films.
+The project's own code and documentation are available under the [MIT License](LICENSE). Dependencies, provider services, separately installed Remotion skills, voice models, and media retain their own terms; see [CREDITS.md](.agents/skills/educational-video/CREDITS.md).

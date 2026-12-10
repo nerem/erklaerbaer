@@ -1,233 +1,202 @@
-# Architektur von erklärbär
+# erklärbär architecture
 
-Stand: 8. Dezember 2026. Diese Dokumentation beschreibt die vorhandene Umsetzung und unterscheidet sie von optionalen beziehungsweise noch nicht praktisch geprüften Erweiterungen.
+This document describes the existing implementation and distinguishes working functionality from optional or incompletely tested extensions. Setup and commands are in [README.md](README.md); repository instructions are in [AGENTS.md](AGENTS.md).
 
-## 1. Grundidee
+## 1. Overview
 
-**erklärbär ist ein durch Codex gesteuerter Produktionsablauf im Projektordner.** Es gibt keinen eigenen Webdienst, keine Datenbank und keinen dauerhaft laufenden KI-Server. Du beschreibst einen Film in natürlicher Sprache. Codex liest die Projektanweisungen und den Video-Skill, entwickelt die Inhalte, erstellt den filmspezifischen Code und führt lokale Werkzeuge aus.
+**erklärbär is an agent-driven production workflow in a local project directory.** It does not have a dedicated web service, database, or continuously running AI server. A user describes a video in natural language. The coding agent reads the project instructions and the educational-video skill, develops the content, writes film-specific code, and runs local tools.
 
-Dabei haben drei Ebenen unterschiedliche Aufgaben:
+| Layer | Responsibility | Location |
+| --- | --- | --- |
+| Agent | Understand the request, research, make teaching and design decisions, run tools, and assess results | Current coding-agent session |
+| Skill and project instructions | Reusable workflow, quality rules, data contracts, and conventions | `AGENTS.md`, `.agents/skills/educational-video/` |
+| Tools | Call speech providers, measure files, resolve timing, mix, render, and check output | `tools/`, Remotion, FFmpeg |
 
-| Ebene | Aufgabe | Ort |
-|---|---|---|
-| Agent | Auftrag verstehen, recherchieren, didaktisch und gestalterisch entscheiden, Werkzeuge ausführen, Ergebnisse beurteilen | aktuelle Codex-Sitzung |
-| Skill und Projektanweisungen | wiederverwendbares Vorgehen, Qualitätsregeln, Dateiverträge und Konventionen | `AGENTS.md`, `.agents/skills/educational-video/` |
-| Technische Werkzeuge | Sprachdienste aufrufen, Dateien messen, Zeiten berechnen, mischen, rendern und prüfen | `tools/`, Remotion, FFmpeg |
-
-Der Skill ist also eine Arbeitsanleitung mit Hilfsmitteln, kein separat laufendes Modell. Die CLI erzeugt aus einem Thema allein noch kein Drehbuch; diese Arbeit übernimmt Codex.
+The skill is a set of instructions and helpers, not a separately running model. The CLI does not create a researched script from a topic on its own; the agent performs that work.
 
 ```mermaid
 flowchart LR
-    Nutzer[Auftrag und optionale Referenzen] --> Agent[Codex-Agent]
-    Regeln[AGENTS.md und Video-Skill] --> Agent
-    Agent --> Recherche[Recherche und Quellen]
-    Agent --> Provider[Bild- und Sprachwerkzeuge]
-    Agent --> Film[Filmspezifischer React-Code]
-    Provider --> Dateien[Lokale Produktionsdateien]
-    Recherche --> Dateien
-    Film --> Remotion[Remotion im Render-Browser]
-    Dateien --> Remotion
-    Dateien --> FFmpeg[FFmpeg und ffprobe]
-    FFmpeg --> Mix[Fertige Tonmischung]
+    User[Request and optional references] --> Agent[Coding agent]
+    Rules[AGENTS.md and video skill] --> Agent
+    Agent --> Research[Research and sources]
+    Agent --> Providers[Image and speech providers]
+    Agent --> Film[Film-specific React code]
+    Providers --> Files[Local production files]
+    Research --> Files
+    Film --> Remotion[Remotion render browser]
+    Files --> Remotion
+    Files --> FFmpeg[FFmpeg and ffprobe]
+    FFmpeg --> Mix[Final audio mix]
     Mix --> Remotion
-    Remotion --> Export[MP4 und Untertitel]
-    Export --> Pruefung[Technische und visuelle Prüfung]
+    Remotion --> Export[MP4 and subtitles]
+    Export --> QA[Technical and visual checks]
 ```
 
-## 2. Ablauf einer neuen Produktion
+## 2. Production workflow
 
-Der folgende Ablauf ist ein typischer Produktionsweg. Einzelne Arbeiten, etwa Referenzanalyse oder erste Schlüsselbilder, können früher stattfinden. Verbindlich ist: **Die tatsächliche Stimme bestimmt die endgültigen Zeiten.**
+The order can vary: for example, reference analysis and a representative illustration may happen earlier. The final timing is based on the actual voice recording.
 
 ```mermaid
 sequenceDiagram
-    actor Nutzer
-    participant Agent as Codex mit Skill
-    participant Dateien as Produktionsordner
-    participant Dienste as Externe Werkzeuge / Provider
-    participant Audio as FFmpeg / ffprobe
+    actor User
+    participant Agent as Agent and skill
+    participant Files as Production directory
+    participant Services as External providers
+    participant Audio as FFmpeg and ffprobe
     participant Renderer as Remotion
-    Nutzer->>Agent: Thema, Zielgruppe, Dauer, Stilbild, Budget
-    Agent->>Agent: Auftrag klären, Umgebung prüfen, ggf. recherchieren
-    Agent->>Dateien: Brief, Quellen, Drehbuch, Storyboard und Stilbibel
-    Agent->>Dienste: Sprechertext synthetisieren
-    Dienste-->>Dateien: Originale Sprachsegmente
-    Agent->>Audio: In PCM decodieren und tatsächliche Dauern messen
-    Audio-->>Dateien: WAV-Dateien und gemessene Zeiten
-    Agent->>Dateien: Timeline und SRT aus Segmentgrenzen erstellen
-    Agent->>Dienste: Illustrationen mit Stilbeschreibung und ggf. Referenzbild
-    Dienste-->>Dateien: Bilder und Herkunftsdaten
-    Agent->>Dateien: Filmspezifischen Code und geprüfte Musikzuordnung erstellen
-    Agent->>Audio: Stimme und Musik mischen, Ducking, Normalisierung
-    Audio-->>Dateien: Eine fertige Mischspur
-    Agent->>Renderer: Vorschau / Prüfbilder und anschließend Export
-    Renderer-->>Dateien: Temporäres MP4
-    Agent->>Audio: Format, Bildrate und Dauer prüfen
-    Agent->>Dateien: Aktuellen Export ersetzen, danach umfassendere QA speichern
-    Agent-->>Nutzer: Video, optionale SRT und Kostenübersicht
+    User->>Agent: Topic, audience, duration, reference, budget
+    Agent->>Agent: Interpret request, inspect environment, research as needed
+    Agent->>Files: Brief, sources, script, storyboard, style bible
+    Agent->>Services: Synthesize narration
+    Services-->>Files: Original speech segments
+    Agent->>Audio: Decode to PCM and measure durations
+    Audio-->>Files: WAV segments and measured times
+    Agent->>Files: Create timeline and SRT from segment boundaries
+    Agent->>Services: Request illustrations with style description and optional reference
+    Services-->>Files: Images and provenance
+    Agent->>Files: Film-specific code and verified music selection
+    Agent->>Audio: Mix voice and optional music, duck and normalize
+    Audio-->>Files: One final mix
+    Agent->>Renderer: Preview or inspection frames, then final render
+    Renderer-->>Files: Temporary MP4
+    Agent->>Audio: Check format, frame rate, and duration
+    Agent->>Files: Replace current export and record further QA
+    Agent-->>User: Video, optional SRT, and cost information
 ```
 
-### Inhalt und Gestaltung
+### Content and visual design
 
-Der Agent formuliert Lernziele, einen verständlichen Sprechertext und die Funktion jeder Szene. Sachbehauptungen werden mit Quellen verknüpft. Recherche kann eingeschaltet, automatisch nach Bedarf oder ausdrücklich ausgeschaltet sein.
+The agent defines learning objectives, an accessible narration, and the purpose of each scene. Factual claims are connected to sources. Research can be enabled, performed automatically when needed, or explicitly disabled.
 
-Ein geliefertes **Stilreferenzbild hat Vorrang** vor Presets und früheren Filmen. Der Agent betrachtet es und beschreibt beispielsweise Palette, Textur, Formen, Licht und Detailgrad in einer Stilbibel. Die Referenz soll nicht automatisch ihr Motiv auf den neuen Film übertragen. Typografie, Diagramme und Bewegung werden passend dazu entwickelt. Zunächst wird ein repräsentatives Bild beziehungsweise eine Szene geprüft.
+A **user-supplied style reference takes priority** over presets and earlier films. The agent inspects it, saves it locally, and documents properties such as palette, texture, forms, light, and detail in a style bible. Its subject is not automatically copied. Typography, diagrams, and motion are developed to match, and a representative image or scene is reviewed before producing the full series.
 
-Das Revolutionsvideo ist ein Beispiel. Sein Indigo-/Ocker-Look, seine Quellen, Musik und historischen Diagramme sind keine Vorgabe für andere Themen. Ein Stil lässt sich zudem nicht allein durch einen Bildprompt garantieren: Ergebnisse müssen mit der Referenz verglichen werden.
+The Revolution video is an example, not a mandatory look, source list, music choice, or diagram style for new topics. A prompt alone does not establish a visual match; the actual result must be inspected.
 
-### Zeitliche Synchronisation
+### Timing and synchronization
 
-Sprachsegmente erhalten stabile IDs. `voice` speichert das Provideroriginal und eine decodierte PCM-WAV. Letztere vermeidet mögliche Unterschiede durch MP3-Randpadding und wird tatsächlich vermessen.
+Speech segments have stable IDs. `voice` keeps the provider original and a decoded PCM WAV; timing uses the measured PCM, avoiding possible MP3 padding discrepancies.
 
-`prepare` summiert diese gemessenen Dauern. Daraus entstehen Szenenanfänge, Szenenenden und Untertitel. Remotion rechnet die gemeinsamen Zeitgrenzen einmal in Bildnummern um. Die Filmdauer wird auf ganze Bilder aufgerundet; ein optionaler Abspann kann hinzukommen.
+`prepare` sums the measured durations to derive scene boundaries and subtitles. Remotion converts common boundaries to frame numbers. The duration is rounded up to whole frames; an optional end card may add time.
 
-Die aktuellen TTS-Untertitel gelten jeweils für einen vollständigen Syntheseabschnitt einschließlich möglicher Randstille. **Sie sind keine wortgenaue Ausrichtung.**
+Default TTS subtitles cover complete synthesis segments, including any leading or trailing silence. **They are not word-aligned.** Automatic alignment or transcription and an actual listening review are distinct checks.
 
-## 3. Komponenten und Technologien
+## 3. Components
 
-| Komponente | Warum sie eingesetzt wird |
-|---|---|
-| **Codex und Video-Skill** | Flexible Planung aus natürlichen Aufträgen, Recherche, Themen- und Stilentscheidungen sowie bedarfsgerechte Codeerstellung. |
-| **Node.js und JavaScript-Werkzeuge** | Lokale Orchestrierung, JSON-Dateien, HTTP-Aufrufe, Prüfsummen, Cache und Prozesssteuerung. |
-| **React und TypeScript** | Beschreiben Bildaufbau, Beschriftungen und Animationen als bearbeitbaren Code. |
-| **Remotion** | Berechnet die React-Komposition für konkrete Bildnummern, bietet Studio-Vorschau und rendert MP4. Nutzt einen eigenen heruntergeladenen Render-Browser. |
-| **FFmpeg / ffprobe** | Decodieren, Audio vermessen und mischen, Lautheit prüfen, Ton neu codieren und Videostreams ohne Bildneuberechnung übernehmen. Lokale npm-Binärpakete werden automatisch gefunden. |
-| **Bildwerkzeug der Codex-Umgebung** | Erzeugt Illustrationen; anschließend werden die Dateien lokal übernommen und im Assetmanifest erfasst. Kein zusätzlicher Bild-API-Client wird erzwungen. |
-| **Sprachadapter** | Austauschbare Anbindung an OpenAI, ElevenLabs oder lokales Piper. Die Adapter verwenden native HTTP-Aufrufe beziehungsweise einen lokalen Prozess. |
-| **uv und optional Python** | Verwalten die lokale Piper-Umgebung. Der normale Remotion-/OpenAI-Weg benötigt kein eigenes Python-Programm. |
+| Component | Purpose |
+| --- | --- |
+| Coding agent and video skill | Plan from natural-language requests, research, decide on content and style, and write production code. |
+| Node.js tools | Local orchestration, JSON, HTTP requests, checksums, caching, and process control. |
+| React and TypeScript | Describe editable layouts, labels, and animations. |
+| Remotion | Evaluate React compositions frame by frame, provide Studio previews, and render MP4 using its bundled browser. |
+| FFmpeg and ffprobe | Decode, measure and mix audio, check loudness, encode audio, and copy video streams for audio-only revisions. |
+| Agent environment's image tool | Generate illustrations, which are then saved locally and registered with provenance. |
+| Speech adapters | Connect to OpenAI, ElevenLabs, or local Piper using HTTP or a local process. |
+| uv and optional Python | Manage local Python dependencies, especially the optional Piper environment. |
 
-Die installierten Versionen stehen in `package.json` und `package-lock.json`; aktuell verwendet das Projekt Remotion 4.0.549. Die offiziellen Remotion Skills liegen unter `.agents/skills/remotion-*` und dienen dem Agenten als technische Anleitungen.
+Installed JavaScript versions are recorded in `package.json` and `package-lock.json`. The official Remotion skills are installed separately under `.agents/skills/remotion-*`; they are not included in this repository. Their upstream terms and dependency licenses are described in [CREDITS.md](.agents/skills/educational-video/CREDITS.md).
 
-### Zuständigkeit der Dateien
+### Tool responsibilities
 
-| Datei / Modul | Aufgabe |
-|---|---|
-| `tools/studio.mjs` | Haupt-CLI mit `doctor`, `voice`, `prepare`, `mix`, `render`, `register`, Aufnahmeverarbeitung und `qa`. |
-| `tools/studio.ps1` | Windows-Starter: übernimmt fehlende Prozessvariablen aus den Benutzer-Umgebungsvariablen, ohne Schlüsselwerte auszugeben. |
-| `tools/providers.mjs` | Sprachsynthese, Transkription und Forced Alignment. |
-| `tools/timing.mjs` | Auflösen der Timeline und Gruppieren echter Wortzeitstempel. |
-| `tools/render-entry.mjs` | Verlangt den eigenen Einstieg `src/index.ts` einer Produktion; kein stiller Rückgriff auf einen anderen Film. |
-| `tools/export-files.mjs` | Sprechende Dateinamen, temporäre Ausgabepfade, technische Grundprüfung und Ersetzen des Exports. |
-| `tools/remux-audio.mjs` | Reine Tonkorrekturen mit unverändertem Videostream. |
-| `tools/inspect-frames.mjs`, `tools/verify-narration.mjs` | Prüfbilder und zusätzliche automatische Transkription zur Inhaltskontrolle. |
-| `tools/archive-render.mjs` | Trotz des historischen Namens: nur ein aktueller kleiner Quellstand und Kostenübersicht, keine laufenden Medienarchive. |
-| `tools/core.mjs` | Gemeinsame Datei-, Prozess-, HTTP-, Pfad- und Prüfsummenfunktionen. |
+| File | Responsibility |
+| --- | --- |
+| `tools/studio.mjs` | Main CLI: `doctor`, `voice`, `prepare`, `mix`, `render`, `register`, recording workflow, and `qa`. |
+| `tools/studio.ps1` | Windows launcher that imports missing process variables from user environment variables without printing their values. |
+| `tools/providers.mjs` | Speech synthesis, transcription, and forced-alignment adapters. |
+| `tools/timing.mjs` | Resolve timelines and group actual word timestamps. |
+| `tools/render-entry.mjs` | Require the production's own `src/index.ts`; do not silently use another film's renderer. |
+| `tools/render-settings.mjs`, `tools/export-files.mjs` | Export settings, descriptive filenames, temporary paths, validation, and replacement. |
+| `tools/remux-audio.mjs` | Audio-only corrections while copying the video stream. |
+| `tools/inspect-frames.mjs`, `tools/verify-narration.mjs` | Inspection images and optional automatic transcript checks. |
+| `tools/archive-render.mjs` | Maintain one small current source snapshot and cost information, not a growing media archive. |
+| `tools/core.mjs` | Shared file, process, HTTP, path, and checksum utilities. |
 
-## 4. Projekt- und Produktionsstruktur
+## 4. Project and production structure
 
 ```text
 erklärbär/
-├── AGENTS.md                     Projektregeln für neue Sitzungen
-├── .agents/skills/               Educational-Video- und Remotion-Skills
-├── tools/                       Ausführbare Produktionswerkzeuge
-├── renderer/                    Wiederverwendbare Vorlagen / Beispielbausteine
+├── AGENTS.md                     Project instructions
+├── .agents/skills/               Educational-video skill; separately installed Remotion skills
+├── tools/                        Executable production tools
+├── renderer/                     Shared components and starting points
 ├── package.json / package-lock.json
-└── videos/<slug>/               Eine unabhängige Produktion
-    ├── src/                     Eigener Filmcode, Einstieg index.ts
-    ├── audio/                   Originale, Sprachsegmente und Mischstufen
-    ├── public/assets/           Lokale Bilder, Musik und fertige Mischung
+└── videos/<slug>/                Local, Git-ignored production
+    ├── src/                      Film-specific code, entry point index.ts
+    ├── audio/                    Originals, speech segments, and mix stages
+    ├── public/assets/            Local images, music, and final mix
     ├── production/
-    │   ├── brief.json           Auftrag, Ausgabe-Basisname, ggf. Stilreferenzen
-    │   ├── plan.json            Szenen und Sprecherabschnitte
-    │   ├── sources.md           Sachquellen und Aussagen
-    │   ├── style-bible.md        Gestalterische Festlegungen
-    │   ├── assets.json          Herkunft, Rechte und Prüfsummen der Medien
-    │   ├── voice-index.json     Zuordnung zu tatsächlich erzeugten Sprachdateien
-    │   ├── timeline.json        Aufgelöste Zeiten
-    │   ├── mix-settings.json    Produktionsbezogene Musiklautstärke
-    │   ├── reports/             QA, Messungen, Credits, Kostenbelege, Prüfbilder
-    │   ├── previews/            Aktuelle Vorschauen
-    │   ├── work/                Temporäre Renderdateien
-    │   └── render-source/       Ein aktueller kleiner Quellstand
-    └── out/
-        ├── <sprechender-name>.mp4
-        ├── <sprechender-name>.srt   Optional zuschaltbare Untertitel
-        └── kosten.txt
+    │   ├── brief.json            Request, export basename, optional references
+    │   ├── plan.json             Scenes and narration segments
+    │   ├── sources.md            Sources and factual claims
+    │   ├── style-bible.md        Design decisions
+    │   ├── assets.json           Provenance, rights, and checksums
+    │   ├── voice-index.json      Mapping to generated speech files
+    │   ├── timeline.json         Resolved timing
+    │   ├── mix-settings.json     Production-specific music level
+    │   ├── reports/              QA, measurements, credits, inspection images
+    │   ├── previews/             Temporary previews
+    │   ├── work/                 Temporary files
+    │   └── render-source/        One small current source snapshot
+    └── out/                      Current MP4, optional SRT, costs and sources
 ```
 
-Der Agent erstellt die Produktionsunterlagen; es gibt dafür keinen separaten Projektassistenten mit eigener Oberfläche. Das Ausgabeformat bestimmt `brief.json` mit `exportName`. Die SRT hat denselben Basisnamen wie das MP4, damit geeignete Player sie neben dem Film erkennen können; alternativ lässt sie sich bei einem Videoportal als Untertitelspur hochladen.
+The agent creates production documents; there is no separate project-creation UI. `brief.json` specifies `exportName`. The MP4 and optional SRT share that basename, allowing compatible players to associate them.
 
-`.agents/skills/educational-video/` ist die einzige Skill-Fassung und dient zugleich der automatischen Erkennung. Die Produktionswerkzeuge verwenden ihre Skripte direkt.
+The educational-video skill under `.agents/skills/educational-video/` is the authoritative copy and is discoverable by the agent. Production tools use its scripts directly. The `videos/` directory is ignored by Git; back up or transfer local productions separately.
 
-## 5. Tonkorrekturen und gezielte Revisionen
+## 5. Revisions
 
-```mermaid
-sequenceDiagram
-    actor Nutzer
-    participant Agent as Codex
-    participant Mix as FFmpeg-Mischung
-    participant MP4 as Vorhandenes MP4
-    participant Ausgabe as Aktuelle Ausgabe
-    Nutzer->>Agent: Musik etwas lauter
-    Agent->>Agent: mix-settings.json anpassen
-    Agent->>Mix: mix aus vorhandener Stimme und Musik
-    Mix-->>Agent: Neue normalisierte Mischspur
-    Agent->>MP4: Videostream unverändert lesen
-    Agent->>Ausgabe: Temporäres MP4 mit neuer AAC-Tonspur
-    Agent->>Ausgabe: Grundprüfung, dann bisherigen Film ersetzen
-    Agent->>Ausgabe: Lautheit und vollständige Mediendaten prüfen
-    Agent-->>Nutzer: Gleicher Dateiname, korrigierter Ton
-```
+| Change | Workflow |
+| --- | --- |
+| Audio mix only | Rebuild the mix, verify the existing export and timeline, then use `tools/remux-audio.mjs` to copy the video stream and replace the audio. Check the resulting file. |
+| Visual asset or scene | Reuse existing narration and timing where possible, update the asset or film code, and render and check again. |
+| Narration text | Regenerate affected speech segments, then recalculate timeline, subtitles, and mix. Subsequent edit points may move. |
 
-**Nur Ton geändert:** kein neuer Bildrender und keine neue Sprachsynthese nötig. `remux-audio.mjs` prüft, ob Ausgangsfilm, Timeline und Mischspur zusammenpassen, und kopiert den Videostream.
+Speech cache keys incorporate text, provider, and settings; cached files are checked against their recorded checksums. Imported images also receive checksums and stable asset IDs. This is not a general-purpose cache for every dependency: the agent decides which steps must be repeated.
 
-**Bild oder Szene geändert:** vorhandene Stimme und Zeiten bleiben nach Möglichkeit bestehen. Neue Bilder beziehungsweise neuer Filmcode werden gerendert.
+## 6. Credentials and runtime requirements
 
-**Sprechertext geändert:** betroffene Sprachsegmente neu erzeugen, anschließend Timeline, Untertitel und Mischung neu berechnen. Alle nachfolgenden Schnittpunkte können sich verschieben.
+| Variable or requirement | Use |
+| --- | --- |
+| `OPENAI_API_KEY` | OpenAI speech synthesis, transcription, and optional transcript checks. |
+| `OPENAI_TTS_MODEL`, `OPENAI_TTS_VOICE` | Optional model and voice selection; current adapter defaults are `gpt-4o-mini-tts` and `marin`. |
+| `OPENAI_STT_MODEL` | Optional transcription model selection. |
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | Alternative ElevenLabs voice; forced alignment requires the API key. |
+| `ELEVENLABS_TTS_MODEL` | Optional ElevenLabs model selection. |
+| `PIPER_MODEL` | Optional local ONNX voice model and matching configuration, acquired separately with its own license. |
+| `FFMPEG_PATH`, `FFPROBE_PATH` | Optional overrides; otherwise the tools try npm packages and then PATH. |
+| Node.js, npm, render browser | Required for tools and Remotion; see the README. |
+| uv and Python | Required only for Python tools such as the optional Piper adapter. |
 
-Sprachdateien werden anhand von Text, Provider und Einstellungen gehasht und nur bei passendem Cache samt Dateiprüfsumme wiederverwendet. Bildimporte erhalten ebenfalls Prüfsummen und stabile Asset-IDs. Diese Wiederverwendung ist noch kein allgemeiner Workflow-Cache für jede denkbare Abhängigkeit; der Agent entscheidet weiterhin, welche Schritte neu ausgeführt werden müssen.
+Credentials are supplied via environment variables. `.env.example` describes names but is not loaded automatically. The PowerShell launcher can import selected Windows user variables. Do not write secrets into briefs, prompts, source files, or reports.
 
-## 6. Zugangsdaten und Laufzeitvoraussetzungen
+Installation, research, and cloud services may require network access. Local subprocesses must be permitted. `EPERM` does not necessarily mean a program is missing. Although a prepared render uses local media, do not assume Remotion's licensing or telemetry functions are always completely offline.
 
-Für den bislang praktisch geprüften Weg genügen eine nutzbare Codex-Sitzung mit Bildwerkzeug und **`OPENAI_API_KEY` für die Stimme**. Die Codex-Anmeldung und ein API-Schlüssel für Sprachaufrufe sind getrennte Zugänge.
+Paid speech calls require `--allow-paid` and user authorization. **The switch is not an enforced monetary limit.** The agent currently tracks the budget; automatic billing lookup is not implemented. Record estimates separately from actual charges.
 
-| Variable / Voraussetzung | Wann benötigt |
-|---|---|
-| `OPENAI_API_KEY` | OpenAI-Sprachsynthese, OpenAI-Transkription und die optionale Kontrolltranskription. |
-| `OPENAI_TTS_MODEL`, `OPENAI_TTS_VOICE` | Optionale Auswahl; der aktuelle Adapter verwendet standardmäßig `gpt-4o-mini-tts` und `marin`. |
-| `OPENAI_STT_MODEL` | Optionale Modellauswahl für Transkription. |
-| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | Alternative ElevenLabs-Stimme; für Forced Alignment genügt der API-Schlüssel. |
-| `ELEVENLABS_TTS_MODEL` | Optionale ElevenLabs-Modellauswahl. |
-| `PIPER_MODEL` | Optionales lokales ONNX-Stimmenmodell samt passender Konfiguration; kein Cloud-Schlüssel nötig. Modell und Lizenz müssen separat bereitgestellt werden. |
-| `FFMPEG_PATH`, `FFPROBE_PATH` | Nur bei abweichenden lokalen Programmpfaden; sonst npm-Paket und anschließend PATH. |
-| Node.js / npm, Render-Browser | Für Werkzeuge und Remotion erforderlich. Installation gemäß README. |
-| uv / Python | Nur für Python-Werkzeuge, insbesondere die optionale Piper-Anbindung. |
+## 7. Design decisions
 
-Zugangsdaten werden als Umgebungsvariablen bereitgestellt. `.env.example` erklärt die Namen, wird aber nicht automatisch als Konfiguration geladen. Der PowerShell-Starter übernimmt eine definierte Auswahl von Windows-Benutzervariablen; sonst muss die Variable im Prozess vorhanden sein. Keine Schlüssel in Briefs, Prompts, Quelldateien oder Berichte schreiben.
+- **Agent and skill, rather than a platform:** a small local toolchain supports flexible subjects, but the agent remains responsible for planning and editorial decisions.
+- **Files, rather than a database:** intermediate results are readable and portable, while the agent must keep file contracts consistent.
+- **Film-specific code:** new topics and styles must not silently change existing productions.
+- **Remotion for composition; FFmpeg for media operations:** programmatic graphics and animation are paired with audio mixing, encoding, and measurement.
+- **Voice determines timing:** measured audio, rather than estimated word counts, defines scene and subtitle boundaries.
+- **One premixed audio track:** mixing and normalization can be inspected independently without duplicating narration in the renderer.
+- **One descriptive export name:** successful corrections replace the current output instead of accumulating timestamped MP4 copies.
+- **Preserve originals and reusable results:** assets and speech can be reused without retaining superseded exports.
+- **Small provider adapters:** providers are replaceable, but their voices, timestamps, formats, and terms are not interchangeable.
 
-Die Umgebung benötigt Netzwerkzugriff für Installation, Recherche und Cloud-Provider sowie die Erlaubnis, lokale Unterprozesse auszuführen. Ein `EPERM` ist nicht automatisch ein fehlendes Programm. Ein fertig vorbereiteter Render verwendet lokale Medien; Remotion oder dessen Lizenz-/Telemetriefunktionen sind damit nicht pauschal als vollständig netzwerkfrei zugesichert.
+## 8. Validation and limitations
 
-Kostenpflichtige Sprachaufrufe benötigen in der CLI `--allow-paid` und eine passende Nutzerfreigabe. **Dieser Schalter ist kein technisch erzwungenes Euro-Limit.** Budgetkontrolle und Kostenaufschreibung übernimmt derzeit der Agent. `kosten.txt` unterscheidet Schätzung und tatsächliche Abrechnung; eine automatische Konten-/Rechnungsabfrage ist nicht implementiert.
+One production has exercised OpenAI narration, generated illustrations, measured audio timing, SRT export, licensed music, ducking, loudness normalization, Remotion export, and a later audio correction. Technical checks include H.264/AAC, dimensions, frame rate, duration, hashes, integrated loudness, and true peak. Inspection images and automatic transcripts provide additional evidence.
 
-## 7. Architekturentscheidungen
+The complete ElevenLabs, Piper, and user-provided-recording workflows have not been verified end to end. Recording support includes transcription and ElevenLabs forced alignment; the transcript and scene text must be reviewed before `recording-timeline --reviewed`. Local transcription and an automatic editor for complex audio cuts are not implemented.
 
-| Entscheidung | Begründung und Konsequenz |
-|---|---|
-| Agent + Skill statt Plattform | Kleine lokale Werkzeugkette, flexible Themen und wenig Betriebsaufwand. Dafür bleibt die Agentensitzung für Planung und fachliche Entscheidungen erforderlich. |
-| Dateien statt Datenbank | Zwischenstände sind lesbar, kopierbar und leicht nachprüfbar. Der Agent muss Dateiverträge und Pfade konsistent halten. |
-| Eigener Filmcode pro Produktion | Neue Themen und Stile dürfen bestehende Videos nicht versehentlich verändern. Gemeinsame Vorlagen sind Ausgangspunkte, keine vorgeschriebenen Designs. |
-| Remotion für Bilder, FFmpeg für Medienarbeit | Remotion eignet sich für programmatische Animation und exakte Beschriftung; FFmpeg für Mischung, Codierung, Messung und schnelle Tonrevisionen. |
-| Stimme als Zeitbasis | Synchronisation richtet sich nach dem gesprochenen Ergebnis statt nach geschätzter Wortzahl. |
-| Eine vorgemischte Tonspur | Fades, Ducking und Normalisierung lassen sich unabhängig prüfen; keine doppelt eingebundene Stimme im Film. |
-| Sprechende feste Ausgabenamen | Korrekturen ersetzen die aktuelle Ausgabe nach einer technischen Grundprüfung. Keine automatische Ansammlung großer MP4-Versionen oder Medienkopien. |
-| Originale und wiederverwendbare Ergebnisse behalten | Neue Szenenfassungen können vorhandene Bilder und Sprachsegmente nutzen. Alte Exportdateien sind dafür nicht erforderlich. |
-| Provider hinter kleinen Adaptern | Stimmenanbieter können gewechselt werden. Unterschiedliche Provider liefern aber nicht automatisch identische Stimmen, Zeitstempel oder API-Formate. |
+Manim is a possible mathematical-animation extension, but it is not installed or integrated into the production CLI. True parallax requires separate illustration layers; a flat image does not provide it automatically.
 
-## 8. Prüfstand und Grenzen
+Passing automated tests does not establish listening quality, naturalness, historical accuracy, artistic quality, or rights clearance. Record the actual review and unresolved items in the production's `production/reports/qa.md`. Provider APIs and models can change; consult [providers.md](.agents/skills/educational-video/references/providers.md) and verify actual availability.
 
-Mit dem ersten Film praktisch erprobt: OpenAI-Stimme, Illustrationen über das eingebaute Bildwerkzeug, tatsächliche Audiovermessung, SRT, lizenzierte Musik, Ducking, Lautheitsnormalisierung, Remotion-Export und nachträgliche Tonkorrekturen. Die technischen Prüfungen umfassen unter anderem H.264/AAC, Auflösung, Bildrate, Laufzeit, Prüfsumme, integrierte Lautheit und True Peak. Prüfbilder und zusätzliche Transkriptionen ergänzen diese Kontrollen.
+## 9. Sources, licenses, and branding
 
-Noch nicht Ende-zu-Ende erprobt: ein zweites Thema mit Stilreferenzbild, ElevenLabs, Piper und der vollständige Weg mit einer fremden Sprachaufnahme. Für Aufnahmen existieren Transkription und ElevenLabs-Alignment; das Transkript muss geprüft und der Szenentext angepasst werden, bevor `recording-timeline --reviewed` eine Timeline erzeugt. Eine lokale Transkription ist noch nicht angebunden. Komplexe Audioschnitte mit Schnittliste sind kein fertiger automatischer Editor.
+The default video contains no source or license footer and no credits end card. `tools/attribution.mjs` builds `out/quellen-und-lizenzen.txt` from the production's sources, credits, and asset manifest. Keep required attribution available with the video or in its description when sharing.
 
-Manim ist eine mögliche Erweiterung für mathematische Animationen, bislang weder installiert noch in die Produktions-CLI integriert. Echte Parallaxe benötigt getrennte Illustrationsebenen; sie entsteht nicht automatisch aus einem flachen Bild.
-
-Vollständiges Abhören, subjektive Natürlichkeit, historische Plausibilität und gestalterische Qualität können nicht allein durch erfolgreiche Tests bestätigt werden. Der jeweilige Prüfstand steht in `production/reports/qa.md`.
-
-Provider ändern ihre APIs und Modelle. Der Status des aktuellen OpenAI-Sprachmodells und die bereits dokumentierte nötige Migration stehen in [references/providers.md](.agents/skills/educational-video/references/providers.md). Dortige Hinweise vor späteren Produktionen prüfen; ein neuer Modellname allein macht einen alten Adapter nicht kompatibel.
-
-Weitere Einstiegspunkte: [README.md](README.md) für Benutzung und Befehle, [AGENTS.md](AGENTS.md) für Projektregeln und [SKILL.md](.agents/skills/educational-video/SKILL.md) für das vollständige Arbeitsverfahren.
-
-## Ergänzung: Quellen und Lizenzen außerhalb des Videos
-
-Standardmäßig gibt es keine Quellenfußzeilen oder Quellen-/Lizenzabspänne im Film. tools/attribution.mjs erstellt bei finalen Exporten die Begleitdatei out/quellen-und-lizenzen.txt aus Sachquellen, Credits und Assetmanifest. Diese nutzerrelevante Datei ist neben Film, optionaler SRT und kosten.txt im Ausgabeordner erlaubt. Interne Detailbelege bleiben unter production/. Bei Weitergabe müssen erforderliche Urheber- und Lizenzangaben verfügbar bleiben, beispielsweise durch die Begleitdatei oder eine Videobeschreibung. Ein Abspann wird nicht zur Attribution benötigt und nur auf ausdrücklichen gestalterischen Auftrag vorgesehen.
-
-Gestaltungsregel: keine eigenständig erzeugten Projekt-/Kanal-/Herstellermarken, Logos, Wasserzeichen oder dekorativen Schulfach-Ecklabels im Video. Der Projektname ist keine automatisch einzublendende Bildmarke. Diese Vorgabe wird in AGENTS.md, Skill und Sichtprüfung verankert.
+Do not independently add project, channel, or manufacturer branding, logos, watermarks, or decorative subject labels to video corners. Necessary educational titles and diagram labels remain allowed. Check all four corners before delivery.
