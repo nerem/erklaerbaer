@@ -1,10 +1,24 @@
 # erklärbär
 
-**An agent-assisted workflow for creating illustrated educational videos.** Describe a topic, audience, and style in natural language; the agent researches and plans the film, prepares narration and visuals, and uses Remotion and FFmpeg to produce an editable video project.
+**An agent-assisted workflow for creating illustrated educational videos.** Provide a topic, your own script, or a spoken recording. The agent can research and plan the film, prepare narration and visuals, and use Remotion and FFmpeg to produce an editable video project.
 
 This is a local, file-based workflow for a coding agent, not a hosted service or a one-command video generator. The agent makes the research, teaching, design, and quality decisions; the included tools handle operations such as speech synthesis, timing, audio mixing, rendering, and technical checks.
 
-> Create a German educational video about the water cycle for sixth grade. Use the attached image as a visual style reference, a calm narration, optional subtitles, and an API budget of at most €2.
+## Choose your starting point
+
+You can combine these inputs and say whether you want the agent to research, check, or leave the provided material unchanged:
+
+- **A topic or question:** ask the agent to research the subject, document its sources, and develop a script.
+- **Your own script:** provide the text and specify whether it must be followed exactly or may be edited. The agent can create visuals and, if requested, generate narration for it. You can also supply sources or ask the agent to research and check the content.
+- **Your own recording:** provide your recorded narration, optionally with its script. The recording supplies the voice and determines the timing, so AI voice generation is not needed. The agent can build visuals and subtitles around the recording; it does not change the spoken content unless you request that.
+
+For example:
+
+> Research the water cycle and create a German educational video for sixth grade. Use the attached image as a visual style reference, a calm generated voice, optional subtitles, and an API budget of at most €2.
+
+> Create a video from my attached script. Keep the wording unchanged and use the sources I provide.
+
+> Use my voice recording and script to make an illustrated video. Keep the recording as the narration and do not generate a replacement voice.
 
 The included [project instructions](AGENTS.md) currently default to German responses and production documents. You can request another language for a particular project.
 
@@ -24,7 +38,7 @@ The included [project instructions](AGENTS.md) currently default to German respo
 - A coding agent that can use the project instructions and skills, such as Codex.
 - FFmpeg and ffprobe: the project can use its npm binary packages, or `FFMPEG_PATH` and `FFPROBE_PATH` can point to local binaries.
 - Remotion's bundled browser for rendering (`npx remotion browser ensure`).
-- A configured speech provider for generated narration: OpenAI, ElevenLabs, or an optional local Piper installation and separately acquired voice model. Credentials belong in environment variables; `.env.example` documents their names and is not loaded automatically.
+- For **generated** narration, a configured speech provider: OpenAI, ElevenLabs, or an optional local Piper installation and separately acquired voice model. A supplied recording does not require AI voice synthesis. Credentials belong in environment variables; `.env.example` documents their names and is not loaded automatically.
 - Network access and any applicable budget authorization for cloud providers, research, and installation. Python dependencies are managed with uv.
 
 Remotion and other dependencies have their own licensing terms. In particular, Remotion is not MIT-licensed; see [Credits and third-party licenses](.agents/skills/educational-video/CREDITS.md).
@@ -66,7 +80,7 @@ The `--allow-paid` switch permits the API call; it does **not** enforce a spendi
 
 Ask for a specific scene by its stable ID, for example “Change only scene s03.” Text changes require new audio for the affected segments and updated timing; visual changes can usually retain the existing narration. For a sound-only revision with an unchanged timeline, `node tools/remux-audio.mjs videos/NAME` reuses the video stream.
 
-For a supplied recording, `recording` supports external transcription and forced alignment when the required providers are configured and upload and paid calls are authorized. Review the transcript and alignment before building the recording timeline. Local transcription is not currently implemented.
+For a supplied recording, `recording` supports external transcription and forced alignment when the required providers are configured and upload and paid calls are authorized. The current CLI uses ElevenLabs for forced alignment and, if no transcript is supplied, OpenAI for transcription; a supplied transcript avoids the transcription call. Review the transcript and alignment before building the recording timeline. Local transcription is not currently implemented. This processing does not synthesize a replacement voice.
 
 The technical QA checks media properties and loudness; it does not replace listening to the narration, reviewing transitions and subtitles, checking facts, or confirming the rights of third-party assets. Open issues belong in each production's `production/reports/qa.md`.
 
