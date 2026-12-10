@@ -26,6 +26,8 @@ Nach Manifeständerungen `prepare` beziehungsweise `mix` erneut ausführen, bevo
 
 Der Renderer verwendet gemeinsame gerundete Grenzen, aus Audio berechnete Dauer, lokale Assets, H.264/AAC und eine einzige vorgemischte Tonspur. Animation ist bildbasiert und reproduzierbar. Prüfsummen verhindern das Rendern mit einer veralteten Mischung. Exporte verwenden feste sprechende Namen und ersetzen nach Prüfung die vorige Ausgabe; `production/reports/last-render.json` zeigt den letzten Export und ob er Vorschau oder Szenenausschnitt ist.
 
+Bei einer Produktionsfläche von 1920 × 1080 verwendet der finale Standardexport 1440 × 810, H.264 CRF 26 und AAC 160 kbit/s. Andere Produktionsabmessungen bleiben beim finalen Export unverändert. `node tools/studio.mjs render videos/NAME --full-hd` rendert in voller Produktionsauflösung; `--preview` rendert weiterhin kleiner. Die Qualität ist an tatsächlichen Szenen zu prüfen. Vorschauen werden nach erfolgreichem finalem Export entfernt.
+
 Gezielte Revision: `voice ... --scene s03`, dann `prepare`, `mix` und `render ... --preview --scene s03`. Bildrevision über `register` mit derselben Asset-ID; alte Datei und Metadatenhistorie bleiben erhalten. Anschließend gesamtes Video neu prüfen.
 
 Wiederverwendbare Komponenten in `renderer/src/primitives.tsx`: Kamera, Ebenentransformation, Papier, Textreveal, Pfadzeichnung, Kartenpfad, Formel. Karten- und Formeldarstellungen sind Grundbausteine, keine automatisch korrekten Fachmodelle. Komplexe Animationen gezielt pro Szene ergänzen. Optional Manim in eigenem uv-Projekt; gerenderte Clips lokal speichern und deren Dauer messen.

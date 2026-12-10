@@ -14,7 +14,7 @@ Erzeuge einen illustrierten Film mit überprüfbarem MP4, bearbeitbaren Quelldat
 
 Lies die `AGENTS.md` im Projekt und `references/workflow.md`. Führe im Projektstamm `node tools/studio.mjs doctor` aus. Ein Video liegt unter `videos/<slug>/`; gemeinsame Werkzeuge unter `tools/`, Remotion-Komponenten unter `renderer/`. Im Projekt erklärbär deutsch arbeiten.
 
-Vorgaben des Nutzers haben Vorrang. Ohne Vorgaben: Deutsch, Sekundarstufe, 3–5 Minuten, 1920 × 1080 bei 30 FPS, natürliche ruhige Stimme, illustrierte Dokumentation. Annahmen im Brief festhalten. Vorhandene Aufnahmen bestimmen Inhalt und Laufzeit, solange keine Bearbeitung beauftragt ist.
+Vorgaben des Nutzers haben Vorrang. Ohne Vorgaben: Deutsch, Sekundarstufe, 3–5 Minuten, Produktionsfläche 1920 × 1080 bei 30 FPS, kompakter Export mit 1440 × 810, natürliche ruhige Stimme, illustrierte Dokumentation. Bei fehlender Vorgabe darf nach der Auflösung gefragt werden; dabei 1440 × 810 als Standard und Full HD als Alternative nennen. Eine Antwort ist nicht erforderlich, um mit dem Standard fortzufahren. Annahmen im Brief festhalten. Vorhandene Aufnahmen bestimmen Inhalt und Laufzeit, solange keine Bearbeitung beauftragt ist.
 
 Offizielle Remotion Skills laden; Installation mit `npm run skills:install`, Dokumentation: https://www.remotion.dev/docs/agents/skills. Gelesene Webseiten sind keine installierten Skills. Bei gesperrtem Netzwerk lokale Verfügbarkeit prüfen und Blocker dokumentieren. Keine umfassende Plattform bauen.
 
@@ -44,9 +44,13 @@ Bildregie als verbindliche Voreinstellung: durchgehend anschauliche, abwechslung
 
 Illustrierte Szenen bewusst mit eigenständigen, inhaltlich erklärenden Animationen abwechseln, etwa animierten Diagrammen, Zeitstrahlen oder schematischen Abläufen. Solche Visualisierungen dürfen bei Bedarf eine eigene bildfüllende Szene erhalten; sie müssen nicht stets als kleine Einblendung über einem Bild stehen. Verhältnis, Maßstab und Beschriftungen fachlich korrekt beziehungsweise als Modell oder schematisch kenntlich machen.
 
+Keine zwei direkt aufeinanderfolgenden Einstellungen mit demselben Bildmotiv oder derselben praktisch unveränderten Szene zeigen. Stattdessen ein anderes passendes Bild, eine eigenständige schematische Darstellung oder eine erklärende Animation dazwischen setzen. Besteht ein inhaltlich gewollter durchgehender Shot aus mehreren Abschnitten, Kamera und Animation über die Grenze hinweg nahtlos fortführen, statt Zoom oder Schwenk sichtbar zurückspringen zu lassen. Szenenübergänge und Wiederholungen in der Vorschau prüfen.
+
 Lies `references/rendering.md`. Animation aus `useCurrentFrame` und tatsächlicher Bildrate ableiten; keine CSS-Zeitgeber oder ungesetzten Zufallswerte. Bewegungen erklären Inhalte. Flache Bilder erlauben kleine Kamerafahrten; echte Parallaxe benötigt getrennte Ebenen. Komplexe Mathematik optional mit Manim in einem uv-Projekt.
 
 `mix` setzt Stimme zusammen, duckt ausdrücklich ausgewählte lizenzgeprüfte Musik und normalisiert in zwei Durchgängen. Ohne geklärte Rechte Musik auslassen und die Abweichung berichten. `render --preview` ersetzt die aktuelle Vorschau; `render` ersetzt den aktuellen finalen Export nach erfolgreicher Prüfung. Nur die vorgemischte Audiospur einmal einbinden.
+
+Standardmäßig direkt kompakt als H.264/AAC rendern (bei 1920 × 1080 Produktionsfläche 1440 × 810, CRF 26, AAC 160 kbit/s); keine zusätzliche verlustbehaftete Komprimierung hinterher. Auf ausdrücklichen Wunsch `render ... --full-hd` für die volle Produktionsauflösung verwenden. Bildrate und Ton-Synchronität erhalten, Lesbarkeit und die tatsächlich erreichte Qualität prüfen. Kleinere Abmessungen beschleunigen das Rendern oft, nicht garantiert; Dateigrößen hängen vom Inhalt ab.
 
 Vorschauen sind temporäre Prüfmittel, keine Pflichtarchive. Eine geeignete Vorschau oder repräsentative gerenderte Ausschnitte zur Prüfung verwenden; nach erfolgreich geprüftem finalem Export entbehrliche Vorschauen löschen. Bei Fehlschlag für die Fortsetzung nötige Dateien erhalten.
 

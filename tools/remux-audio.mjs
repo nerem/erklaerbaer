@@ -10,11 +10,12 @@ if(previous.preview||previous.scene)throw Error('Eine vollständige Ausgangsfass
 if(previous.timelineHash!==fileHash(p('production/timeline.json'))||mix.timelineHash!==previous.timelineHash)throw Error('Timeline geändert: regulären Render verwenden.');
 if(fileHash(p(previous.path))!==previous.sha256||fileHash(p('public/assets/mix.wav'))!==mix.sha256)throw Error('Dateiprüfsumme stimmt nicht überein.');
 const original=probe(p(previous.path)),video=original.streams.find(s=>s.codec_type==='video');
-if(video.width!==timeline.width||video.height!==timeline.height||Math.abs(Number(original.format.duration)-timeline.duration)>.15)throw Error('Ausgangsvideo passt nicht zur Timeline.');
+const scale=previous.scale??1;
+if(video.width!==Math.round(timeline.width*scale)||video.height!==Math.round(timeline.height*scale)||Math.abs(Number(original.format.duration)-timeline.duration)>.15)throw Error('Ausgangsvideo passt nicht zur Timeline.');
 const {name,output,staged}=exportFiles(root);
 run(ffmpeg(),['-y','-i',p(previous.path),'-i',p('public/assets/mix.wav'),'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','192k','-t',String(timeline.duration),'-movflags','+faststart',staged]);
-publishExport(staged,output,timeline);
-write(p('production/reports/last-render.json'),{path:'out/'+name,preview:false,scene:null,timelineHash:previous.timelineHash,sha256:fileHash(output),reusedVideo:previous.path,musicGainDb:mix.musicGainDb});
+publishExport(staged,output,timeline,{scale});
+write(p('production/reports/last-render.json'),{path:'out/'+name,preview:false,scene:null,scale,timelineHash:previous.timelineHash,sha256:fileHash(output),reusedVideo:previous.path,musicGainDb:mix.musicGainDb});
 archiveRender(root,output,{timeline,assets:read(p('production/assets.json'))});
 console.log('Neue Fassung mit unverändertem Videostream: '+output);
 

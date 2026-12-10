@@ -8,6 +8,7 @@ import {validate} from '../.agents/skills/educational-video/scripts/check-timeli
 import {archiveRender} from './archive-render.mjs';
 import {exportFiles,publishExport} from './export-files.mjs';
 import {renderEntry} from './render-entry.mjs';
+import {renderSettings} from './render-settings.mjs';
 
 const [command,folder,...args]=process.argv.slice(2);
 const option=(name,fallback)=>{const i=args.indexOf('--'+name);return i<0?fallback:args[i+1];};
@@ -21,7 +22,7 @@ function help(){console.log(`erklärbär – dateibasierte Videoproduktion
   node tools/studio.mjs voice videos/NAME --provider openai|elevenlabs|piper [--allow-paid] [--scene s03]
   node tools/studio.mjs prepare videos/NAME
   node tools/studio.mjs mix videos/NAME
-  node tools/studio.mjs render videos/NAME [--preview] [--scene s03]
+  node tools/studio.mjs render videos/NAME [--preview] [--scene s03] [--full-hd]
   node tools/studio.mjs register videos/NAME --id a01 --file BILD --metadata METADATEN.json
   node tools/studio.mjs recording videos/NAME --file AUFNAHME --allow-upload [--transcript TEXTDATEI]
   node tools/studio.mjs recording-timeline videos/NAME --reviewed
@@ -146,13 +147,14 @@ async function render(){
   const serveUrl=await bundle({entryPoint:renderEntry(root),publicDir:p('public')});
   const composition=await selectComposition({serveUrl,id:'EducationalFilm',inputProps:props});
   const preview=flag('preview'),scene=option('scene');
+  const settings=renderSettings({preview,fullHd:flag('full-hd'),width:t.width,height:t.height});
   const selected=scene?t.scenes.find(s=>s.id===scene):null;
   if(scene&&!selected)throw Error('Unbekannte Szene: '+scene);
   const {name,output,staged}=exportFiles(root,{preview,scene});
   let lastProgress=-1;
-  await renderMedia({composition,serveUrl,inputProps:props,codec:'h264',audioCodec:'aac',outputLocation:staged,scale:preview?2/3:1,crf:preview?25:18,concurrency:2,onProgress:({progress})=>{const step=Math.floor(progress*10);if(step>lastProgress){lastProgress=step;console.log(`Render: ${step*10}%`);}},...(selected?{frameRange:[Math.round(selected.start*t.fps),Math.round(selected.end*t.fps)-1]}:{})});
-  publishExport(staged,output,t,{preview,scene});
-  write(p('production/reports/last-render.json'),{path:(preview||scene?'production/previews/':'out/')+name,preview,scene:scene||null,timelineHash:fileHash(p('production/timeline.json')),sha256:fileHash(output)});
+  await renderMedia({composition,serveUrl,inputProps:props,codec:'h264',audioCodec:'aac',outputLocation:staged,...settings,concurrency:2,onProgress:({progress})=>{const step=Math.floor(progress*10);if(step>lastProgress){lastProgress=step;console.log(`Render: ${step*10}%`);}},...(selected?{frameRange:[Math.round(selected.start*t.fps),Math.round(selected.end*t.fps)-1]}:{})});
+  publishExport(staged,output,t,{preview,scene,scale:settings.scale});
+  write(p('production/reports/last-render.json'),{path:(preview||scene?'production/previews/':'out/')+name,preview,scene:scene||null,scale:settings.scale,crf:settings.crf,audioBitrate:settings.audioBitrate,timelineHash:fileHash(p('production/timeline.json')),sha256:fileHash(output)});
   const subtitle=exportFiles(root).output.replace(/\.mp4$/,'.srt');
   if(!scene&&subtitle!==output.replace(/\.mp4$/,'.srt')&&existsSync(subtitle))copyFileSync(subtitle,output.replace(/\.mp4$/,'.srt'));
   if(!preview&&!scene)archiveRender(root,output,props);
@@ -206,7 +208,8 @@ function qa(){
   const r=read(p('production/reports/last-render.json')),file=p(r.path),media=probe(file),t=timeline();
   const video=media.streams.find(s=>s.codec_type==='video'),audio=media.streams.find(s=>s.codec_type==='audio');
   const full=!r.preview&&!r.scene;
-  const checks={hash:fileHash(file)===r.sha256,videoCodec:video?.codec_name==='h264',audioCodec:audio?.codec_name==='aac',dimensions:video?.width===(r.preview?1280:t.width)&&video?.height===(r.preview?720:t.height),fps:video&&Math.abs(Number(video.r_frame_rate.split('/')[0])/Number(video.r_frame_rate.split('/')[1])-t.fps)<0.001,duration:full?Math.abs(Number(media.format.duration)-t.duration)<0.15:null};
+  const scale=r.scale??(r.preview?2/3:1);
+  const checks={hash:fileHash(file)===r.sha256,videoCodec:video?.codec_name==='h264',audioCodec:audio?.codec_name==='aac',dimensions:video?.width===Math.round(t.width*scale)&&video?.height===Math.round(t.height*scale),fps:video&&Math.abs(Number(video.r_frame_rate.split('/')[0])/Number(video.r_frame_rate.split('/')[1])-t.fps)<0.001,duration:full?Math.abs(Number(media.format.duration)-t.duration)<0.15:null};
   const loudness=run(ffmpeg(),['-hide_banner','-i',file,'-af','loudnorm=I=-17:TP=-1:LRA=11:print_format=json','-f','null','-'],{returnStderr:true});
   const measured=JSON.parse(loudness.match(/\{\s*"input_i"[\s\S]*?\}/)?.[0]||'{}');
   checks.loudness=Number.isFinite(Number(measured.input_i))&&Number(measured.input_i)>=-18&&Number(measured.input_i)<=-16;

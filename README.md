@@ -12,7 +12,7 @@ Beispiel: „Erstelle ein 75-sekündiges Video zur Photosynthese für die 7. Kla
 
 ## Stand
 
-Die erste Produktion liegt unter `videos/franzoesische-revolution/`: Brief, recherchiertes Drehbuch, Storyboard, Stilbibel, drei KI-Gouache-Illustrationen, deutsche OpenAI-Stimme und lizenzierte Hintergrundmusik. Remotion, FFmpeg, der Render-Browser und die offiziellen Remotion Skills sind installiert. `production/reports/last-render.json` verweist auf den letzten tatsächlichen Export; Prüfstand und Grenzen stehen in `production/reports/qa.md`.
+Videoproduktionen unter `videos/` sind lokal und werden nicht ins Git-Repository aufgenommen. Auf anderen Rechnern sind sie daher nur verfügbar, wenn sie separat übertragen oder gesichert werden. `production/reports/last-render.json` verweist jeweils auf den letzten tatsächlichen Export; Prüfstand und Grenzen stehen in der zugehörigen `production/reports/qa.md`.
 
 ## Einmalige Einrichtung
 
@@ -30,20 +30,22 @@ Das Lockfile ist vorhanden; `npm ci` installiert die festgelegten Pakete reprodu
 
 Stimme wählen: OpenAI (`OPENAI_API_KEY`), ElevenLabs (`ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`) oder lokales Piper. `.env.example` beschreibt die Variablen; sie wird nicht automatisch geladen. Schlüssel nur lokal setzen, nicht in Chat oder Repository speichern. Für Piper: `uv sync --project tools/local-audio`, vorhandenes lizenziertes deutsches ONNX-Modell samt Konfiguration bereitstellen und `PIPER_MODEL` setzen. Modellgewichte sind nicht enthalten.
 
-Unter Windows übernimmt `./tools/studio.ps1 doctor` auch nachträglich gesetzte Benutzer-Umgebungsvariablen, ohne Schlüsselwerte auszugeben. Dieselbe Startdatei kann alle Befehle ersetzen, etwa `./tools/studio.ps1 voice videos/franzoesische-revolution --provider openai --allow-paid`. Sie ändert keine Netzwerk- oder Berechtigungseinstellungen.
+Unter Windows übernimmt `./tools/studio.ps1 doctor` auch nachträglich gesetzte Benutzer-Umgebungsvariablen, ohne Schlüsselwerte auszugeben. Dieselbe Startdatei kann alle Befehle ersetzen, etwa `./tools/studio.ps1 voice videos/NAME --provider openai --allow-paid`. Sie ändert keine Netzwerk- oder Berechtigungseinstellungen.
 
 ## Produktion fortsetzen
 
 Nach Providerwahl und Einrichtung, Beispiel mit OpenAI und autorisierten API-Kosten:
 
 ```powershell
-node tools/studio.mjs voice videos/franzoesische-revolution --provider openai --allow-paid
-node tools/studio.mjs prepare videos/franzoesische-revolution
-node tools/studio.mjs mix videos/franzoesische-revolution
-node tools/studio.mjs render videos/franzoesische-revolution --preview
-node tools/studio.mjs render videos/franzoesische-revolution
-node tools/studio.mjs qa videos/franzoesische-revolution
+node tools/studio.mjs voice videos/NAME --provider openai --allow-paid
+node tools/studio.mjs prepare videos/NAME
+node tools/studio.mjs mix videos/NAME
+node tools/studio.mjs render videos/NAME --preview
+node tools/studio.mjs render videos/NAME
+node tools/studio.mjs qa videos/NAME
 ```
+
+`NAME` steht für eine vorhandene lokale Produktion. Der Standardexport ist kompakt: Bei einer Produktionsfläche von 1920 × 1080 entsteht ein Video mit 1440 × 810. Für Full HD `node tools/studio.mjs render videos/NAME --full-hd` verwenden. Die Vorschau wird weiterhin kleiner gerendert.
 
 Vor `mix` eine passende Musikaufnahme mit dokumentierten Kompositions- und Aufnahmerechten im Assetmanifest auswählen. Ohne passende Aufnahme entsteht eine Mischung nur mit Stimme; dieser offene Wunsch muss dann ausdrücklich berichtet werden. Vorschau sichten und abhören, Fehler beheben, erst danach finale Fassung freigeben. Technische QA ersetzt diese Prüfung nicht.
 
