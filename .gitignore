@@ -25,6 +25,10 @@ htmlcov/
 
 # Persönliche Videoproduktionen bleiben ausschließlich lokal.
 /videos/
+/AUSBAUIDEEN.md
+
+# Externe Remotion-Skills werden separat vom Originalanbieter installiert.
+/.agents/skills/remotion-*/
 
 # Windows und macOS
 Thumbs.db
