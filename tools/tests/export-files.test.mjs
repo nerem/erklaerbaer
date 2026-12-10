@@ -1,17 +1,22 @@
-import {test} from 'node:test';
+import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
-import {resolve} from 'node:path';
+import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {exportFiles} from '../export-files.mjs';
+const root=mkdtempSync(join(tmpdir(),'erklaerbaer-export-test-'));
+mkdirSync(join(root,'production'),{recursive:true});
+writeFileSync(join(root,'production','brief.json'),JSON.stringify({exportName:'testfilm'}));
+after(()=>rmSync(root,{recursive:true,force:true}));
 test('Wiederholte Exporte verwenden denselben sprechenden Namen',()=>{
- const root=resolve('videos/franzoesische-revolution'),first=exportFiles(root),second=exportFiles(root);
+ const first=exportFiles(root),second=exportFiles(root);
  assert.deepEqual(first,second);
- assert.equal(first.name,'ursachen-der-franzoesischen-revolution.mp4');
+ assert.equal(first.name,'testfilm.mp4');
  assert.notEqual(first.staged,first.output);
 });
 test('Vorschauen und Szenenausschnitte überschreiben keinen finalen Film',()=>{
- const root=resolve('videos/franzoesische-revolution');
  assert.notEqual(exportFiles(root).output,exportFiles(root,{preview:true}).output);
- assert.equal(exportFiles(root,{preview:true,scene:'s03'}).name,'ursachen-der-franzoesischen-revolution-vorschau-s03.mp4');
+ assert.equal(exportFiles(root,{preview:true,scene:'s03'}).name,'testfilm-vorschau-s03.mp4');
  assert.throws(()=>exportFiles(root,{scene:'../../fremd'}),/Szenen-ID/);
 });
 

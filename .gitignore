@@ -23,14 +23,8 @@ htmlcov/
 .env.*
 !.env.example
 
-# Erzeugte Videoausgaben und reproduzierbare Arbeitskopien
-# Originalmedien, Filmcode, Brief, Quellen, Assetmanifest und QA bleiben sichtbar.
-/videos/*/out/
-/videos/*/production/previews/
-/videos/*/production/work/
-/videos/*/production/reports/frames/
-/videos/*/production/render-source/
-/videos/*/production/renders/
+# Persönliche Videoproduktionen bleiben ausschließlich lokal.
+/videos/
 
 # Windows und macOS
 Thumbs.db

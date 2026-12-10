@@ -1,8 +1,15 @@
-import {test} from 'node:test';
+import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
-import {resolve} from 'node:path';
+import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {renderEntry} from '../render-entry.mjs';
+const root=mkdtempSync(join(tmpdir(),'erklaerbaer-entry-test-'));
+const film=join(root,'film'),missing=join(root,'ohne-filmcode');
+mkdirSync(join(film,'src'),{recursive:true});
+writeFileSync(join(film,'src','index.ts'),'');
+after(()=>rmSync(root,{recursive:true,force:true}));
 test('Jede Produktion verwendet ausschließlich ihren eigenen Filmcode',()=>{
- assert.equal(renderEntry(resolve('videos/franzoesische-revolution')),resolve('videos/franzoesische-revolution/src/index.ts'));
- assert.throws(()=>renderEntry(resolve('.cache/produktion-ohne-filmcode')),/Filmspezifischer Renderer fehlt/);
+ assert.equal(renderEntry(film),join(film,'src','index.ts'));
+ assert.throws(()=>renderEntry(missing),/Filmspezifischer Renderer fehlt/);
 });
