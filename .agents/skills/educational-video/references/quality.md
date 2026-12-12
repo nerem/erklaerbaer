@@ -3,7 +3,7 @@
 In `production/reports/qa.md` für jedes Kriterium PASS, FAIL, SKIP oder UNVERIFIED mit Beleg festhalten. Keine finale Freigabe bei Fehlern; ungeprüfte Kriterien offen nennen.
 
 - Auftrag: Thema, Klassenstufe, Sprache, Lernziele, tatsächliche Dauer, gewünschte Stimme und Musik.
-- Fakten: Aussagen mit konkret gelesenen Quellen verknüpft, Daten und präzise Diagramme geprüft, keine erfundenen Zitate. Vereinfachungen benennen.
+- Fakten: Aussagen mit konkret gelesenen Quellen verknüpft, Daten und präzise Diagramme geprüft, keine erfundenen Zitate. Vereinfachungen bei Bedarf außerhalb des Films dokumentieren.
 - Didaktik: konkreter Einstieg, verständlicher Mechanismus, angemessenes Tempo, Transferfrage, keine redundante Textüberlastung.
 - Bild: Dateien vorhanden und gesichtet, konsistent, keine störende Schrift oder historische Fehler, gut lesbar, sichere Ränder. Repräsentative echte Renderbilder und Übergänge prüfen.
 - Einblendungen: alle vier Bildecken, Anfang und Ende prüfen. Keine Projekt-/Kanal-/Herstellernamen, Logos, Wasserzeichen oder dekorativen Schulfach-Badges. Keine Quellen-/Lizenzfußzeilen oder entsprechenden Abspänne; Nachweise in der Begleitdatei.

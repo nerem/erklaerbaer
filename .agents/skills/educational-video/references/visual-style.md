@@ -13,7 +13,7 @@ Stilbibel: Hexfarben und Bedeutung, Licht, Kanten, Textur, Schrift und Lizenz, w
 
 Bildprompt: präzises Motiv, räumliche Beziehungen, Bildausschnitt, Stilbibel, ruhige Textbereiche und zusätzliche Ränder. Keine Schrift oder Zahlen im generierten Bild. Präzise Diagramme und Karten nachträglich programmatisch setzen. Jede Illustration prüfen; historische Rekonstruktion in der Begleitdatei kennzeichnen, nicht als Herkunftsfußzeile im Film.
 
-Bewegung nach Bedeutung: Annäherung zum Einstieg, Detailaufnahme beim relevanten Objekt, gezeichnete Kausalpfeile, Hervorhebung zur Stimme. Karten brauchen korrekte Geometrie, Zeitstrahlen korrekte Daten; symbolische Abstände kennzeichnen. Parallaxe nur mit getrennten Ebenen. Bei Vollbildern kleine Kamerabewegungen. Keine Dauerbewegung, kein Springen, keine zufälligen Übergänge.
+Bewegung nach Bedeutung: Annäherung zum Einstieg, Detailaufnahme beim relevanten Objekt, gezeichnete Kausalpfeile, Hervorhebung zur Stimme. Karten brauchen korrekte Geometrie, Zeitstrahlen korrekte Daten; symbolische Abstände dürfen keine falsche Genauigkeit suggerieren. Unaufgeforderte Hinweise zur Schematisierung gehören nicht ins Bild. Parallaxe nur mit getrennten Ebenen. Bei Vollbildern kleine Kamerabewegungen. Keine Dauerbewegung, kein Springen, keine zufälligen Übergänge.
 
 Große, gut lesbare Beschriftung für Unterrichtsprojektion. Ränder nicht durch Kamerafahrten freilegen. Vorschau bei 720p prüfen. Ein animierter Datenvergleich beantwortet eine inhaltliche Frage und besitzt belegte Werte.
 
