@@ -25,3 +25,8 @@ SRT nur aus tatsächlichem Alignment oder nachweisbaren Segmentgrenzen. Kurze Ph
 Erfahrung aus der ersten Hör-Rückmeldung: Eine pauschale Musiklautstärke von 0,07 plus Ducking war bei einer bereits leisen Streicherfläche kaum wahrnehmbar. Pegel anhand der konkreten Aufnahme kalibrieren. Produktionsbezogene Korrektur über `production/mix-settings.json` (`musicGainDb`); Fades und Ducking beibehalten. Reine Tonänderungen können mit `tools/remux-audio.mjs` ohne erneutes Bildrendern exportiert werden.
 
 
+
+## Lokale Transkription
+
+Für vorhandene Aufnahmen steht tools/local-audio/transcribe.py zur Verfügung. Installation und Aufruf stehen in README.md; Python-Abhängigkeiten werden mit uv verwaltet. Das Modell verarbeitet Audio lokal und speichert Quell-Hashes sowie geschätzte Wortzeiten. Transkript und Zeitmarken gegen die Aufnahme prüfen; Transkription ist kein Forced Alignment und keine Hörprüfung. Bildwechsel und Untertitel erst nach ausreichender Prüfung ausrichten.
+

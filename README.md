@@ -80,7 +80,15 @@ The `--allow-paid` switch permits the API call; it does **not** enforce a spendi
 
 Ask for a specific scene by its stable ID, for example “Change only scene s03.” Text changes require new audio for the affected segments and updated timing; visual changes can usually retain the existing narration. For a sound-only revision with an unchanged timeline, `node tools/remux-audio.mjs videos/NAME` reuses the video stream.
 
-For a supplied recording, `recording` supports external transcription and forced alignment when the required providers are configured and upload and paid calls are authorized. The current CLI uses ElevenLabs for forced alignment and, if no transcript is supplied, OpenAI for transcription; a supplied transcript avoids the transcription call. Review the transcript and alignment before building the recording timeline. Local transcription is not currently implemented. This processing does not synthesize a replacement voice.
+For a supplied recording, `recording` supports external transcription and forced alignment when the required providers are configured and upload and paid calls are authorized. The current CLI uses ElevenLabs for forced alignment and, if no transcript is supplied, OpenAI for transcription; a supplied transcript avoids the transcription call. Review the transcript and alignment before building the recording timeline. This processing does not synthesize a replacement voice.
+
+Local transcription is also available without uploading audio. For example:
+
+```powershell
+uv run --cache-dir .cache/uv --with faster-whisper==1.2.1 --with av==15.1.0 python tools/local-audio/transcribe.py videos/NAME/s01.m4a videos/NAME/s02.m4a --output videos/NAME/production/work/local-transcription.json
+```
+
+The first run downloads the `small` model and dependencies; subsequent runs can use `--offline` when cached. The JSON contains source hashes and estimated word times for each recording. Review the transcript, word timing and audio before using them to time captions or visual cuts. Transcription timestamps are estimates, not forced alignment or a listening review. The script does not itself edit a timeline or recordings.
 
 The technical QA checks media properties and loudness; it does not replace listening to the narration, reviewing transitions and subtitles, checking facts, or confirming the rights of third-party assets. Open issues belong in each production's `production/reports/qa.md`.
 
