@@ -25,6 +25,7 @@ The included [project instructions](AGENTS.md) currently default to German respo
 ## What it does
 
 - Organizes each production under `videos/<slug>/`, with its own storyboard, sources, assets, audio, timeline, and film-specific Remotion code.
+- When research or content review is requested, documents supporting sources and identified factual uncertainties, simplifications, source conflicts, and potential improvements in `production/sources.md`.
 - Supports user-provided visual references, generated illustrations, and precise diagrams and animations drawn in code.
 - Times scenes using measured narration segments. The default SRT uses segment boundaries, not word-level alignment.
 - Renders a compact H.264/AAC MP4, optional subtitles, and separate source and license information. It does not add project branding or a credits screen automatically.
@@ -79,6 +80,8 @@ The `--allow-paid` switch permits the API call; it does **not** enforce a spendi
 ## Revisions and quality
 
 Ask for a specific scene by its stable ID, for example “Change only scene s03.” Text changes require new audio for the affected segments and updated timing; visual changes can usually retain the existing narration. For a sound-only revision with an unchanged timeline, `node tools/remux-audio.mjs videos/NAME` reuses the video stream.
+
+When reviewing a production, check `videos/NAME/production/sources.md` for the agent's source notes and any identified issues or improvement suggestions. Important unresolved issues also belong in `production/reports/qa.md`. This is an agent-assisted review, not an automated or exhaustive fact checker: the file may contain no findings because none were found, because a point was not checked, or because research was disabled. Ask the agent to research and review the script explicitly when you need that review; it should distinguish checked sources from open questions and preserve a locked script or recording unless you authorize changes.
 
 For a supplied recording, `recording` supports external transcription and forced alignment when the required providers are configured and upload and paid calls are authorized. The current CLI uses ElevenLabs for forced alignment and, if no transcript is supplied, OpenAI for transcription; a supplied transcript avoids the transcription call. Review the transcript and alignment before building the recording timeline. This processing does not synthesize a replacement voice.
 

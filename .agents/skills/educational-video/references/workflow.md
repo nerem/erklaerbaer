@@ -22,6 +22,8 @@ Eine Produktion pro Verzeichnis `videos/<slug>/`. Originale und wiederverwendbar
 
 Recherche `on` immer, `auto` bei unzureichender Faktenbasis, `off` ausschließlich bereitgestellte Inhalte. Technische Dokumentation darf unabhängig davon gelesen werden. Keine Angaben aus nicht gelesenen Quellen als geprüft darstellen.
 
+Bei beauftragter Faktenrecherche oder Inhaltsprüfung dokumentiert `production/sources.md` nicht nur Belege, sondern auch konkret gefundene Unschärfen, Widersprüche, sinnvolle Vereinfachungen und offene Fragen mit Quellen, Prüfstand und gegebenenfalls Verbesserungsvorschlag. Wesentliche ungelöste Punkte zusätzlich in der QA festhalten. Bei Recherche `off` nur die bereitgestellten Inhalte auswerten und fehlende externe Prüfung kenntlich machen. Eine solche agentische Prüfung ist keine Garantie für Vollständigkeit oder Fehlerfreiheit.
+
 Didaktik: vom konkreten Beispiel zur Erklärung, eine zentrale Idee pro Abschnitt, Zusammenhänge zeigen, Transferfrage. Geschichte: Ursachen, Zuspitzung und Folgen auseinanderhalten. Naturwissenschaften: Modelle und Wirklichkeit unterscheiden. Mathematik: exakte Konstruktionen und Zwischenschritte. Sprachen: überprüfte Aussprache und rechtlich zulässige Texte.
 
 Bei Revisionen im bestehenden Verzeichnis bleiben. Cache hängt von Text, Provider, Modell, Einstellungen und Modell-/Assetversion ab. Nach Bildänderungen Stimme erhalten; nach Sprachänderungen nachfolgende Zeiten und Mischung aktualisieren. Originalmaterial nicht überschreiben.
